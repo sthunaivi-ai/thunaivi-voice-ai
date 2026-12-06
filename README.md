@@ -20,7 +20,8 @@ Piper, Pipecat, Asterisk). No monthly AI fees.
 thunaivi on our test server, with the real pauses. The test caller's voice is computer-made.*
 
 **Who it is for:** clinics, salons, repair and service businesses, restaurants, shops, schools,
-real estate and any small business in Tamil Nadu that misses calls.
+real estate and any small business in Tamil Nadu that misses calls. See all the
+[use cases, with videos](#use-cases).
 
 ### Why thunaivi
 
@@ -37,6 +38,51 @@ fees, no GST needed, runs on a free server.*
 | **Safe bookings** | Saves a booking only after the caller says yes to the read-back | Trusts the AI to get it right |
 | **Many businesses** | One server, many businesses, each with its own data and login | Usually one business per setup |
 | **License** | MIT: free for anyone, even commercial use | Varies; some stricter licences |
+
+## Use cases
+
+### Watch each one (real calls, sound on)
+
+Click a picture to play the video. Every video is one real call to thunaivi on our test server,
+with the real pauses. The test caller's voice is computer-made; Tamil with English below.
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/demo.mp4"><img src="docs/videos/booking.png" alt="Booking video"></a><br><b>Book an appointment</b> · 1:43<br>Gives the hours, offers free times, reads the booking back, books after the caller's yes.</td>
+<td width="33%" valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/videos/questions.mp4"><img src="docs/videos/questions.png" alt="Questions video"></a><br><b>Answer questions</b> · 0:54<br>Address, lunch price, home delivery: only from the facts the owner wrote.</td>
+<td width="33%" valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/videos/keypad.mp4"><img src="docs/videos/keypad.png" alt="Keypad menu video"></a><br><b>Keypad menu</b> · 0:40<br>"Press 1 to book": the caller presses 1 and the AI checks a free time.</td>
+</tr>
+<tr>
+<td valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/videos/message.mp4"><img src="docs/videos/message.png" alt="Message video"></a><br><b>Take a message</b> · 1:06<br>A party order for 25 people: asks the name and saves a message for the owner.</td>
+<td valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/videos/transfer.mp4"><img src="docs/videos/transfer.png" alt="Transfer video"></a><br><b>Pass a complaint to the owner</b> · 0:34<br>Hears a complaint and transfers the call to the owner's phone.</td>
+<td valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/videos/reminder.mp4"><img src="docs/videos/reminder.png" alt="Appointment confirmation call video"></a><br><b>AI calls: confirm an appointment</b> · 0:30<br>The AI calls the customer; they press 1 and "Confirm" is saved.</td>
+</tr>
+<tr>
+<td valign="top"><a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/videos/feedback.mp4"><img src="docs/videos/feedback.png" alt="Rating call video"></a><br><b>AI calls: ask for a rating</b> · 0:28<br>The customer presses 5; the rating is saved in the campaign.</td>
+<td valign="top" colspan="2"><b>Not in a video yet</b><br>Cancelling a booking by voice and payment-reminder calls are built and tested, but our demo
+calls were not clean yet: the AI sometimes misses a "cancel" request, and on a CPU-only server the first
+reply in a payment call is slow (about 30 seconds). Videos will follow when these are fixed.</td>
+</tr>
+</table>
+
+### By type of business
+
+| Business | When customers call | When the AI calls them |
+|---|---|---|
+| Clinics, dentists, hospitals | Book appointments; timings, doctor days, fees | Appointment reminders the day before; follow-up visits; a rating after the visit |
+| Salons, spas, beauty parlours | Book a slot; service prices | Appointment confirmation; a rating |
+| AC and appliance repair, plumbers, electricians, pest control | Book a technician visit; visit charges; complaints go to the owner | Visit confirmation; yearly service due; maintenance (AMC) fee reminders |
+| Restaurants, caterers, sweet shops | Address, menu, prices, delivery; table booking; party orders as a message | Confirm cash-on-delivery orders; a rating |
+| Shops and online sellers | Timings; stock questions as a message to the owner | Confirm cash-on-delivery orders before sending |
+| Schools, colleges, tuition and coaching centres | Admission and fee questions; a message for the office | Fee reminders; parent meeting reminders |
+| Finance companies, chit funds, lenders | Keypad helpline: how to pay, or the accounts team | EMI and due reminders, with the promised pay date saved (only 8 AM to 7 PM) |
+| Real estate | Book a site visit; project questions | Follow-up calls after an enquiry |
+| Gyms, yoga, sports academies | Book a trial class; timings and fees | Renewal and fee reminders |
+| Vehicle service centres | Book a service slot | Service due reminders |
+| Diagnostic labs | Book a home sample collection; test prices | A reminder before the visit |
+| Landlords, PGs, hostels | Questions; a message for the owner | Rent reminders |
+
+Every business gets its own number, greeting, facts, bookings and dashboard login on the same server.
 
 Another test call, audio only: [samples/ai_voice_test_call.wav](samples/ai_voice_test_call.wav)
 

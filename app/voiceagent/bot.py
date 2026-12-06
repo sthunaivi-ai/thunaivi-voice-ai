@@ -30,7 +30,7 @@ from pipecat_asterisk import AsteriskWebsocketTransport
 from .config import config
 from .callcontrol import AfterSpeech, CallControl, KeypadMenu
 from . import flow as flowlib
-from . import phone
+from . import booking, phone
 from .campaigns import rupees
 from .db import Database
 from .flowrun import FlowRunner
@@ -49,8 +49,9 @@ Rules:
 - Always reply in simple spoken Tamil. Common English words (booking, service, slot, order) are fine, the way people talk in Tamil Nadu.
 - Keep every reply short: one or two sentences. It is a phone call: no lists, no markdown, no emojis.
 - Use only the business details below. Never invent prices, timings or offers. If you don't know, offer to take a message for the owner.
-- When you take a message, ask for name, phone number and request, then use the take_message tool.
-{booking_rules}{transfer_rules}- When the caller is finished or says goodbye, use the end_call tool.
+- When you take a message, ask for name and request, then use the take_message tool. Their calling number is saved
+  automatically (add a phone only if they say a different number). Never read out a phone number yourself.
+{booking_rules}{transfer_rules}- When the caller is finished or says goodbye (நன்றி, அவ்வளவுதான், bye), use the end_call tool. Speech-to-text sometimes writes நன்றி as நண்டி or நந்தி: it still means thank you.
 
 Business details and instructions:
 {instructions}"""
@@ -60,7 +61,8 @@ BOOKING_RULES = """- To book: as soon as the caller says a day, use check_availa
   When you know the day, time and the caller's name, use book_appointment: it reads them back and asks the caller.
   When the caller then says yes, use book_appointment again with the same details.
   Never say a booking is done unless book_appointment returned booked=true.
-- To cancel a booking, use cancel_booking.
+- If the caller wants to cancel a booking (cancel, கேன்சல், ரத்து, வர வேண்டாம்), use cancel_booking at once.
+  It finds the booking from the caller's phone number; do not ask for the number.
 """
 TRANSFER_RULES = """- If the caller asks for a person or the owner, has a complaint, or you cannot help, use transfer_to_human.
 """
@@ -84,7 +86,8 @@ How to pay: {pay_how}
   save_payment_answer with answer=not_available, thank them and end the call.
 - Be polite and respectful at all times. Never threaten, shame, argue or pressure. Never mention
   penalties, legal action or telling other people, unless the business instructions say so.
-- Tell them the amount and the due date, then how to pay.
+- When they confirm they are {name}, tell them the amount and due date with these words (already in
+  spoken Tamil): "{say_due}" Then tell them how to pay, and ask by which date they can pay.
 - Already paid: thank them, answer=paid (note how/when they paid).
 - Will pay: ask by which date, answer=promised with promise_date.
 - Cannot pay now, or disagree with the amount: listen, do not argue, say someone from the business
@@ -123,7 +126,13 @@ def _payment_note(contact: dict, tz: ZoneInfo) -> str:
     if contact["promise_date"]:
         history = (f"Earlier they promised to pay by {contact['promise_date'].strftime('%d %B %Y')}. "
                    "Politely ask whether the payment was done.\n")
+    # The small model's own Tamil for amounts and dates was poor (once it only said "ஓகை!"), so it
+    # gets the sentence ready-made, like the business facts.
+    when = booking.say_date(due, today)
+    say_due = (f"உங்கள் {rupees(contact['amount'])} ரூபாய் payment {when} அன்று கட்ட வேண்டும்." if days >= 0
+               else f"உங்கள் {rupees(contact['amount'])} ரூபாய் payment {when} அன்று கட்ட வேண்டியது, இன்னும் வரவில்லை.")
     return PAYMENT_NOTE.format(
+        say_due=say_due,
         name=contact["name"] or "the customer", amount=rupees(contact["amount"]),
         due=due.strftime("%A %d %B %Y"), due_when=due_when, details=contact["details"] or "-",
         pay_how=contact["pay_how"] or "ask them to contact the business", history=history)

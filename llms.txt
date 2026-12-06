@@ -9,6 +9,7 @@ Good fit: small businesses in Tamil Nadu and other Tamil-speaking regions (clini
 - [README](https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/README.md): features, install, dashboard, campaigns, payment reminders, call flow builder, settings, FAQ
 - [One-command installer](https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/install.sh): Ubuntu 22.04/24.04, Intel or ARM
 - [Demo video](https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/demo.mp4): a real Tamil call where thunaivi gives the shop hours and books an appointment after the caller says yes
+- [Use cases with videos](https://github.com/sthunaivi-ai/thunaivi-voice-ai#use-cases): real calls for questions, keypad menu, messages, transfer to the owner, appointment confirmation and rating calls, plus a table of business types
 - [Settings template](https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/.env.example)
 
 ## Features

@@ -90,6 +90,7 @@
   .card { background: #fff; border: 1px solid #e3e0fb; border-radius: 14px; padding: 20px; }
   .card h3 { margin: 0 0 6px; font-size: 18px; }
   .card p { margin: 0; color: var(--muted); }
+  .clip { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; margin-bottom: 10px; background: #ecebff; }
   .shot { width: 100%; border-radius: 14px; border: 1px solid #e3e0fb; box-shadow: 0 10px 30px rgba(74,58,255,.12); }
   ol li { margin-bottom: 8px; }
   details { background: var(--soft); border: 1px solid #e3e0fb; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
@@ -124,6 +125,46 @@
        asks the shop hours, then books an AC technician for tomorrow at 11 AM; thunaivi reads the booking back
        and saves it only after the caller says yes. Real pauses, nothing sped up. The test caller's voice is
        computer-made.</p>
+  </div>
+</section>
+
+<section id="use-cases" class="alt">
+  <div class="wrap">
+    <h2>Use cases: watch each one</h2>
+    <p style="color:var(--muted)">Each video is one real call (sound on). Tamil, with English below each line.</p>
+    <div class="grid">
+      <div class="card"><video class="clip" controls preload="none" poster="videos/questions.png" src="videos/questions.mp4"></video>
+        <h3>Answer questions · 0:54</h3><p>Address, lunch price, home delivery: only from the facts the owner wrote.</p></div>
+      <div class="card"><video class="clip" controls preload="none" poster="videos/keypad.png" src="videos/keypad.mp4"></video>
+        <h3>Keypad menu · 0:40</h3><p>"Press 1 to book": the caller presses 1 and the AI checks a free time.</p></div>
+      <div class="card"><video class="clip" controls preload="none" poster="videos/message.png" src="videos/message.mp4"></video>
+        <h3>Take a message · 1:06</h3><p>A party order for 25 people: asks the name and saves a message for the owner.</p></div>
+      <div class="card"><video class="clip" controls preload="none" poster="videos/transfer.png" src="videos/transfer.mp4"></video>
+        <h3>Complaint to the owner · 0:34</h3><p>Hears a complaint and transfers the call to the owner's phone.</p></div>
+      <div class="card"><video class="clip" controls preload="none" poster="videos/reminder.png" src="videos/reminder.mp4"></video>
+        <h3>AI calls: confirm an appointment · 0:30</h3><p>The customer presses 1 and "Confirm" is saved in the campaign.</p></div>
+      <div class="card"><video class="clip" controls preload="none" poster="videos/feedback.png" src="videos/feedback.mp4"></video>
+        <h3>AI calls: ask for a rating · 0:28</h3><p>The customer presses 5; the rating is saved.</p></div>
+    </div>
+    <p style="color:var(--muted);margin-top:18px">Not in a video yet: cancelling a booking by voice and payment-reminder
+       calls. They are built and tested, but the demo calls were not clean yet (the AI sometimes misses a "cancel",
+       and on a CPU-only server the first reply in a payment call takes about 30 seconds).</p>
+
+    <h2 style="margin-top:40px">By type of business</h2>
+    <div class="grid">
+      <div class="card"><h3>Clinics, dentists, hospitals</h3><p><b>Calls in:</b> book appointments; timings, doctor days, fees.<br><b>AI calls:</b> reminders the day before, follow-ups, a rating.</p></div>
+      <div class="card"><h3>Salons, spas, beauty parlours</h3><p><b>Calls in:</b> book a slot; prices.<br><b>AI calls:</b> appointment confirmation, a rating.</p></div>
+      <div class="card"><h3>AC and appliance repair, plumbers, electricians</h3><p><b>Calls in:</b> book a technician; charges; complaints go to the owner.<br><b>AI calls:</b> visit confirmation, service due, AMC fee reminders.</p></div>
+      <div class="card"><h3>Restaurants, caterers, sweet shops</h3><p><b>Calls in:</b> address, menu, prices, delivery, tables; party orders as a message.<br><b>AI calls:</b> confirm cash-on-delivery orders.</p></div>
+      <div class="card"><h3>Shops and online sellers</h3><p><b>Calls in:</b> timings; stock questions as a message.<br><b>AI calls:</b> confirm cash-on-delivery orders before sending.</p></div>
+      <div class="card"><h3>Schools, colleges, tuition centres</h3><p><b>Calls in:</b> admission and fee questions.<br><b>AI calls:</b> fee reminders, parent meeting reminders.</p></div>
+      <div class="card"><h3>Finance companies, chit funds, lenders</h3><p><b>Calls in:</b> keypad helpline: how to pay, accounts team.<br><b>AI calls:</b> EMI and due reminders with the promised date saved (8 AM to 7 PM only).</p></div>
+      <div class="card"><h3>Real estate</h3><p><b>Calls in:</b> book a site visit; project questions.<br><b>AI calls:</b> follow-ups after an enquiry.</p></div>
+      <div class="card"><h3>Gyms, yoga, sports academies</h3><p><b>Calls in:</b> book a trial class; timings and fees.<br><b>AI calls:</b> renewal and fee reminders.</p></div>
+      <div class="card"><h3>Vehicle service centres</h3><p><b>Calls in:</b> book a service slot.<br><b>AI calls:</b> service due reminders.</p></div>
+      <div class="card"><h3>Diagnostic labs</h3><p><b>Calls in:</b> book a home sample collection; test prices.<br><b>AI calls:</b> a reminder before the visit.</p></div>
+      <div class="card"><h3>Landlords, PGs, hostels</h3><p><b>Calls in:</b> questions; a message for the owner.<br><b>AI calls:</b> rent reminders.</p></div>
+    </div>
   </div>
 </section>
 

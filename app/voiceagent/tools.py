@@ -135,11 +135,22 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
     def now() -> dt.datetime:
         return dt.datetime.now(tz)
 
+    def phone_of(args: dict, params: FunctionCallParams) -> str:
+        """The calling number, unless the caller said another full number in this call. The AI
+        once filled in a number nobody said, and once cancelled another customer's booking with it."""
+        phone = str(args.get("phone", "")).strip()
+        turns = user_turns(getattr(params, "context", None))
+        if turns is None:          # no conversation to check (tests)
+            return phone or caller
+        digits = booking.normalize_phone(phone)
+        said = re.sub(r"\D", "", " ".join(turns))
+        return phone if len(digits) >= 10 and digits in said else caller
+
     async def take_message(params: FunctionCallParams):
         args = params.arguments or {}
         message = {
             "name": str(args.get("name", "")).strip(),
-            "phone": str(args.get("phone", "")).strip() or caller,
+            "phone": phone_of(args, params),
             "message": str(args.get("message", "")).strip(),
         }
         await db.save_message(business_id, call_id, message)
@@ -223,7 +234,7 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
         day = booking.parse_date(str(args.get("date", "")), today)
         time = booking.parse_time(str(args.get("time", "")))
         name = str(args.get("name", "")).strip()
-        phone = str(args.get("phone", "")).strip() or caller
+        phone = phone_of(args, params)
         logger.info(f"call {call_id}: book_appointment {args}")
         if day is None:
             await reply(params, {"booked": False, "reason": "no clear date"}, ASK_DAY_TA)
@@ -237,13 +248,7 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
                 or (turns is not None and not name_was_said(name, " ".join(turns)))):
             await reply(params, {"booked": False, "reason": "no name from the caller yet"}, ASK_NAME_TA)
             return
-        # The calling number, unless the caller said another one (the AI once filled in a
-        # number nobody said).
-        said_digits = re.sub(r"\D", "", " ".join(turns or []))
-        if turns is not None and (len(booking.normalize_phone(phone)) < 10
-                                  or booking.normalize_phone(phone) not in said_digits):
-            phone = caller
-        start = dt.datetime.combine(day, time, tz)
+        start =dt.datetime.combine(day, time, tz)
         date, when = booking.say_date(day, today), booking.say_time(time)
         read_back =f"{date}, {when}, {name} பெயரில் book பண்ணட்டுமா?"
         context = getattr(params, "context", None)
@@ -286,7 +291,8 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
 
     async def cancel_booking(params: FunctionCallParams):
         args = params.arguments or {}
-        phone = str(args.get("phone", "")).strip() or caller
+        phone = phone_of(args, params)
+        logger.info(f"call {call_id}: cancel_booking {args} -> phone {phone}")
         day = booking.parse_date(str(args.get("date", "")), now().date()) if args.get("date") else None
         async with db.tenant(business_id) as conn:
             result = await booking.cancel(conn, phone, day, tz, now())
