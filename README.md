@@ -12,6 +12,13 @@ takes messages, transfers callers to staff, and **calls your customers** for rem
 payment follow-ups. It runs on your own server with free, open-source AI (Whisper, Ollama,
 Piper, Pipecat, Asterisk). No monthly AI fees.
 
+### ▶ Watch a real call (1:43, turn the sound on)
+
+[![A real Tamil phone call: thunaivi answers, gives the shop hours, finds free times and books an AC technician for 11 AM after the caller says yes](docs/demo.gif)](https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/docs/demo.mp4)
+
+*Click the picture for the video with sound ([docs/demo.mp4](docs/demo.mp4)). A real call to
+thunaivi on our test server, with the real pauses. The test caller's voice is computer-made.*
+
 **Who it is for:** clinics, salons, repair and service businesses, restaurants, shops, schools,
 real estate and any small business in Tamil Nadu that misses calls.
 
@@ -31,9 +38,7 @@ fees, no GST needed, runs on a free server.*
 | **Many businesses** | One server, many businesses, each with its own data and login | Usually one business per setup |
 | **License** | MIT: free for anyone, even commercial use | Varies; some stricter licences |
 
-<!-- Demo video: replace with the YouTube link when it is ready -->
-**▶ Demo video: coming soon.** Until then, listen to a real test call:
-[samples/ai_voice_test_call.wav](samples/ai_voice_test_call.wav)
+Another test call, audio only: [samples/ai_voice_test_call.wav](samples/ai_voice_test_call.wav)
 
 A customer calls a business phone number, and an AI answers in Tamil: it answers questions,
 books appointments or tables, takes messages, transfers to a human, and hangs up politely.

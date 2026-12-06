@@ -192,6 +192,13 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
         # Tamil costs this model several tokens per letter, so Tamil here made each turn seconds slower.
         date = booking.say_date(day, now().date())
         asked = booking.parse_time(str(args.get("time", ""))) if args.get("time") else None
+        turns = user_turns(getattr(params, "context", None))
+        if turns is not None:
+            # Use only a time the caller really said: the AI once made up "4:30 PM" when the
+            # caller had said no time, and the caller heard "4:30 is not free".
+            said = [t for t in map(booking.caller_time, turns) if t]
+            if asked not in said:
+                asked = booking.caller_time(turns[-1]) if turns else None
         wanted = dt.datetime.combine(day, asked, tz) if asked else None
         offer = booking.nearest(free, wanted)
         times = [booking.say_time(s.time()) for s in offer]
@@ -230,9 +237,15 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
                 or (turns is not None and not name_was_said(name, " ".join(turns)))):
             await reply(params, {"booked": False, "reason": "no name from the caller yet"}, ASK_NAME_TA)
             return
+        # The calling number, unless the caller said another one (the AI once filled in a
+        # number nobody said).
+        said_digits = re.sub(r"\D", "", " ".join(turns or []))
+        if turns is not None and (len(booking.normalize_phone(phone)) < 10
+                                  or booking.normalize_phone(phone) not in said_digits):
+            phone = caller
         start = dt.datetime.combine(day, time, tz)
         date, when = booking.say_date(day, today), booking.say_time(time)
-        read_back = f"{date}, {when}, {name} பெயரில் book பண்ணட்டுமா?"
+        read_back =f"{date}, {when}, {name} பெயரில் book பண்ணட்டுமா?"
         context = getattr(params, "context", None)
         confirmed = context is None or yes_to(read_back, context)
         async with db.tenant(business_id) as conn:

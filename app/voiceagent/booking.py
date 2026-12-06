@@ -153,6 +153,19 @@ def parse_time(text: str) -> dt.time | None:
     return dt.time(hour, minute)
 
 
+def caller_time(text: str) -> dt.time | None:
+    """A time the caller really said in this sentence ("11 மணிக்கு", "பத்தரை", "4:30 pm"), else
+    None. Stricter than parse_time: "ஒரு table வேணும்" has the number word ஒரு but no time."""
+    s = (text or "").lower()
+    if re.search(r"\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:மணி|am\b|pm\b|a\.m|p\.m|o'clock)", s):
+        return parse_time(s)
+    if "மணி நேர" in s:
+        return None
+    if "மணி" in s or "அரை" in s or "o'clock" in s or re.search(f"(?:{_TA_HOUR_RE.pattern})ரை", s):
+        return parse_time(s)
+    return None
+
+
 def time_hint(text: str) -> str | None:
     """For a caller's sentence with a time in Tamil words ('பதினோரு மணிக்கு'), the same time in
     digits ('காலை 11 மணி'). Small AI models often turn Tamil number words into the wrong hour."""
