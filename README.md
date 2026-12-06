@@ -1,6 +1,6 @@
 <img src="app/voiceagent/dashboard/static/logo.png" alt="thunaivi" height="44">
 
-# thunaivi: free, open-source Tamil AI phone receptionist for small businesses
+# thunaivi: Open-Source AI Voice Agent & Phone Receptionist (Self-Hosted)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-4A3AFF.svg)](LICENSE)
 ![Language: Tamil first](https://img.shields.io/badge/voice-Tamil%20first-4A3AFF)
@@ -689,10 +689,7 @@ improve the Tamil replies, or read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## About us
 
-thunaivi (துணைவி, "helper") is built in Tamil Nadu to make 24/7 AI voice reception accessible to
-every small business—clinics, salons, repair shops, restaurants, schools, and local
-services—without monthly AI API fees. Most voice AI platforms are English-first and billed per
-minute. We build thunaivi to be Tamil-first, self-hosted.
+thunaivi (துணைவி, "helper") is a free, open-source, self-hosted AI voice agent and phone receptionist for any business. It answers calls 24/7, books appointments, transfers callers to staff, and runs automated reminder calls using Whisper, Ollama, Piper TTS, Pipecat, and Asterisk—with zero paid AI API fees and strong Tamil + multilingual support.
 
 ## License
 
