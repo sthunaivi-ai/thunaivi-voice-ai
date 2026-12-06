@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sthunaivi-ai.github.io/thunaivi-voice-ai/sitemap.xml

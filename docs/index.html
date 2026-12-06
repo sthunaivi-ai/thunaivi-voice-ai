@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>thunaivi: free Tamil AI phone receptionist for small businesses (open source)</title>
+<meta name="description" content="thunaivi answers your business phone in Tamil, 24 hours a day: answers questions, books appointments, takes messages and calls customers for reminders. Free, open source (MIT), self-hosted, no paid AI APIs.">
+<meta name="keywords" content="Tamil AI voice agent, AI phone receptionist, AI call answering Tamil, appointment booking by phone, AI receptionist India, open source voice AI, Asterisk AI, Ollama voice agent, Pipecat, Tamil Nadu small business">
+<link rel="canonical" href="https://sthunaivi-ai.github.io/thunaivi-voice-ai/">
+<link rel="icon" href="mark.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="thunaivi: Tamil AI phone receptionist for small businesses">
+<meta property="og:description" content="Answers calls in Tamil, books appointments, calls customers. Free, open source, self-hosted.">
+<meta property="og:url" content="https://sthunaivi-ai.github.io/thunaivi-voice-ai/">
+<meta property="og:image" content="https://sthunaivi-ai.github.io/thunaivi-voice-ai/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "thunaivi",
+  "alternateName": "துணைவி",
+  "description": "Free, open-source AI phone receptionist that answers business phone calls in Tamil, books appointments, takes messages, transfers callers to staff and calls customers for reminders and payment follow-ups. Self-hosted and multi-business.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Linux (Docker)",
+  "inLanguage": ["ta", "en"],
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+  "url": "https://sthunaivi-ai.github.io/thunaivi-voice-ai/",
+  "codeRepository": "https://github.com/sthunaivi-ai/thunaivi-voice-ai",
+  "image": "https://sthunaivi-ai.github.io/thunaivi-voice-ai/social-preview.png",
+  "featureList": ["Answers phone calls in Tamil", "Appointment and table booking", "Messages and transfer to staff", "Appointment and payment reminder campaigns", "Keypad menus and call flow builder", "Dashboard for many businesses"]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Can an AI answer business phone calls in Tamil?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. thunaivi listens with Whisper (Tamil speech to text), thinks with a local AI model through Ollama and speaks with a Piper Tamil voice. Callers can mix Tamil and English words."}},
+    {"@type": "Question", "name": "Is thunaivi free?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. The code is free and open source under the MIT license and uses no paid AI APIs. You pay only for your server (Oracle Cloud has a free one) and the phone line."}},
+    {"@type": "Question", "name": "How do I connect my real business phone number?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Use a SIP trunk from a phone company (such as Plivo, which needs business papers like GST), or a 4G VoLTE GSM gateway box with your own mobile SIM, which needs no GST."}},
+    {"@type": "Question", "name": "Can it book appointments by phone?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. It checks free times, offers at most three, reads the booking back in Tamil and saves it only after the caller says yes. It understands Tamil times such as பதினொரு மணி or பத்தரை."}},
+    {"@type": "Question", "name": "Can it call my customers?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes: appointment reminders, payment reminders (EMI, fees, rent), confirmations and feedback calls, with retries and every answer saved."}},
+    {"@type": "Question", "name": "What server do I need?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Linux with Docker, 4 CPU cores and 16-24 GB RAM for a small pilot, no GPU needed. Oracle Cloud Always Free works. Phone calls need UDP ports 5060 and 10000-10999 open."}}
+  ]
+}
+</script>
+<style>
+  :root { --brand: #4A3AFF; --ink: #1d1b2e; --muted: #5b5873; --soft: #f4f3ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", Roboto, sans-serif;
+         color: var(--ink); line-height: 1.6; }
+  a { color: var(--brand); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+  header.hero { background: var(--brand); color: #fff; padding: 56px 0 64px; }
+  header.hero img { height: 46px; }
+  header.hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 28px 0 14px; }
+  header.hero p { font-size: 19px; max-width: 680px; color: #e6e3ff; margin: 0 0 28px; }
+  .ta { font-size: 18px; color: #fff; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 600;
+         text-decoration: none; margin: 0 10px 10px 0; }
+  .btn.main { background: #fff; color: var(--brand); }
+  .btn.ghost { border: 2px solid #c9c3ff; color: #fff; }
+  section { padding: 52px 0; }
+  section.alt { background: var(--soft); }
+  h2 { font-size: 28px; margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #fff; border: 1px solid #e3e0fb; border-radius: 14px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); }
+  .shot { width: 100%; border-radius: 14px; border: 1px solid #e3e0fb; box-shadow: 0 10px 30px rgba(74,58,255,.12); }
+  ol li { margin-bottom: 8px; }
+  details { background: #fff; border: 1px solid #e3e0fb; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { font-weight: 600; cursor: pointer; }
+  code { background: #ecebff; padding: 2px 6px; border-radius: 6px; }
+  footer { padding: 30px 0; color: var(--muted); font-size: 15px; border-top: 1px solid #ecebff; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img src="logo-white.png" alt="thunaivi logo" width="226" height="46">
+    <h1>Free Tamil AI phone receptionist for small businesses</h1>
+    <p>thunaivi answers your business phone in Tamil, 24 hours a day. It answers questions, books
+       appointments, takes messages and calls your customers for reminders. Open source and
+       self-hosted: no monthly AI fees.</p>
+    <p class="ta">உங்கள் கடை, clinic, salon-க்கு வரும் அழைப்புகளுக்கு தமிழில் பதில் சொல்லும் AI.</p>
+    <a class="btn main" href="https://github.com/sthunaivi-ai/thunaivi-voice-ai">Get it on GitHub</a>
+    <a class="btn ghost" href="https://github.com/sthunaivi-ai/thunaivi-voice-ai#start-it-about-15-minutes-mostly-downloads">Install guide</a>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Answers calls in Tamil</h3><p>Hours, prices, address, services: from the facts you write. Callers can mix Tamil and English.</p></div>
+      <div class="card"><h3>Books appointments</h3><p>Checks free times, reads the booking back and saves it only after the caller says yes.</p></div>
+      <div class="card"><h3>Calls your customers</h3><p>Appointment reminders, payment reminders (EMI, fees, rent), confirmations and feedback.</p></div>
+      <div class="card"><h3>Messages and transfers</h3><p>Takes a message or connects the caller to your staff. Alerts by email or webhook.</p></div>
+      <div class="card"><h3>Keypad menus and call flows</h3><p>"Press 1 to book": design what callers hear with a drag-and-drop builder.</p></div>
+      <div class="card"><h3>Many businesses, one server</h3><p>Each business gets its own number, AI, bookings and dashboard login.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Dashboard</h2>
+    <img class="shot" src="dashboard-home.png" alt="thunaivi dashboard showing calls, messages and bookings" loading="lazy">
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Who it is for</h2>
+    <p>Clinics, salons, AC and appliance service, repair shops, restaurants, schools, real estate
+       and any small business in Tamil Nadu that misses calls or wants automatic reminder calls.</p>
+    <h2 style="margin-top:34px">How to start</h2>
+    <ol>
+      <li>Get a Linux server: 4 CPU cores and 16-24 GB RAM (Oracle Cloud Always Free works, no GPU needed).</li>
+      <li>Copy the project and run <code>sudo bash install.sh</code>.</li>
+      <li>Write your business facts in the dashboard and try it with the browser <b>Test call</b>.</li>
+      <li>Connect your number: a SIP trunk, or a 4G VoLTE GSM gateway with your own SIM.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Can an AI answer business phone calls in Tamil?</summary><p>Yes. Whisper turns Tamil speech into text, a local AI model (through Ollama) decides the reply, and a Piper Tamil voice speaks it.</p></details>
+    <details><summary>Is thunaivi free?</summary><p>Yes. MIT license, no paid AI APIs. You pay only for your server and phone line.</p></details>
+    <details><summary>How do I connect my real business phone number?</summary><p>A SIP trunk from a phone company (such as Plivo, needs GST), or a 4G VoLTE GSM gateway box with your own mobile SIM (no GST needed).</p></details>
+    <details><summary>Can it book appointments by phone?</summary><p>Yes. It understands Tamil times like பதினொரு மணி or பத்தரை, offers at most three free times and confirms before saving.</p></details>
+    <details><summary>Can it call my customers?</summary><p>Yes: reminders, payment follow-ups, confirmations and feedback, with retries and every answer saved.</p></details>
+    <details><summary>What server do I need?</summary><p>Linux with Docker, 4 CPU cores, 16-24 GB RAM. Phone calls need UDP ports 5060 and 10000-10999 open.</p></details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Support thunaivi</h2>
+    <p>Donations pay for cloud servers and GPU time to test better Tamil AI. Donation links are
+       coming soon. You can help now: star the
+       <a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai">GitHub repository</a> and share it
+       with a business owner who misses calls.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">thunaivi · open source under the MIT License ·
+    <a href="https://github.com/sthunaivi-ai/thunaivi-voice-ai">GitHub</a> ·
+    <a href="llms.txt">llms.txt</a></div>
+</footer>
+</body>
+</html>

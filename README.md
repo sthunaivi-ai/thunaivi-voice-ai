@@ -1,6 +1,23 @@
 <img src="app/voiceagent/dashboard/static/logo.png" alt="thunaivi" height="44">
 
-# thunaivi: open-source AI phone receptionist (Tamil-first, multi-business)
+# thunaivi: free, open-source Tamil AI phone receptionist for small businesses
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-4A3AFF.svg)](LICENSE)
+![Language: Tamil first](https://img.shields.io/badge/voice-Tamil%20first-4A3AFF)
+![Self-hosted](https://img.shields.io/badge/self--hosted-no%20paid%20AI%20APIs-4A3AFF)
+
+**thunaivi** (துணைவி, "helper") is an AI voice agent that **answers your business phone in
+Tamil**, 24 hours a day. It answers questions about your shop or clinic, **books appointments**,
+takes messages, transfers callers to staff, and **calls your customers** for reminders and
+payment follow-ups. It runs on your own server with free, open-source AI (Whisper, Ollama,
+Piper, Pipecat, Asterisk). No monthly AI fees.
+
+**Who it is for:** clinics, salons, repair and service businesses, restaurants, shops, schools,
+real estate and any small business in Tamil Nadu that misses calls.
+
+<!-- Demo video: replace with the YouTube link when it is ready -->
+**▶ Demo video: coming soon.** Until then, listen to a real test call:
+[samples/ai_voice_test_call.wav](samples/ai_voice_test_call.wav)
 
 A customer calls a business phone number, and an AI answers in Tamil: it answers questions,
 books appointments or tables, takes messages, transfers to a human, and hangs up politely.
@@ -577,3 +594,55 @@ private HTTPS link, and browser test calls through it. Results:
 **Not yet tested:** real Asterisk with real phones (including the transfer ring, outbound calls
 through ARI and the trunk config), a real SIP provider, and Caddy HTTPS with a domain. If anything fails, send me the output of
 `docker compose logs app asterisk`.
+
+## FAQ
+
+**Can an AI answer business phone calls in Tamil?**
+Yes. thunaivi listens with Whisper (Tamil speech to text), thinks with a local AI model through
+Ollama, and speaks with a Piper Tamil voice. Callers can mix Tamil and English words, the way
+people talk in Tamil Nadu.
+
+**Is thunaivi free?**
+Yes. The code is free and open source (MIT license), and it uses no paid AI APIs. You only pay for
+your server (Oracle Cloud has a free one) and for the phone line.
+
+**How do I connect my real business phone number?**
+Two ways: a SIP trunk from a phone company (for example Plivo, which needs business papers such as
+GST), or a 4G VoLTE GSM gateway box with your own mobile SIM (no GST needed). See
+[Connect your real phone number](#connect-your-real-phone-number).
+
+**Can it book appointments by phone?**
+Yes. It checks free times, offers at most three, reads the booking back ("நாளை திங்கள்கிழமை,
+காலை 11 மணி, குமார் பெயரில் book பண்ணட்டுமா?") and saves it only after the caller says yes. It
+understands Tamil times such as "பதினொரு மணி" or "பத்தரை".
+
+**Can it call my customers?**
+Yes: appointment reminders, payment reminders (EMI, fees, rent), confirmations and feedback calls,
+with retries and every answer saved. Follow TRAI rules: no promotional calls from a normal mobile
+number.
+
+**Can one server run many businesses?**
+Yes. Each business has its own number, greeting, AI instructions, bookings and dashboard login, and
+the database keeps each business's data separate.
+
+**What server do I need?**
+Linux with Docker, 4 CPU cores and 16-24 GB RAM for a small pilot (no GPU needed). A GPU makes
+answers faster. Phone calls need UDP ports 5060 and 10000-10999 open.
+
+**Does it work for clinics, salons, restaurants and shops?**
+Yes. Bookings work for anything with time slots (doctor, stylist, technician, table), and each
+business writes its own facts, prices and hours.
+
+## Support thunaivi
+
+thunaivi is built and tested by a small team in Tamil Nadu. Donations pay for the cloud servers
+and GPU time used to test better Tamil AI models. Donation links (UPI, GitHub Sponsors, Buy Me a
+Coffee) are coming soon.
+
+Other ways to help: ⭐ star this repository, share it with a business owner who misses calls,
+report problems, or improve the Tamil replies.
+
+## License
+
+thunaivi's own code is under the [MIT License](LICENSE). The programs, voice and AI models it
+runs with keep their own licences: see [Licences](#licences).
