@@ -15,6 +15,22 @@ Piper, Pipecat, Asterisk). No monthly AI fees.
 **Who it is for:** clinics, salons, repair and service businesses, restaurants, shops, schools,
 real estate and any small business in Tamil Nadu that misses calls.
 
+### Why thunaivi
+
+*The free, open-source AI receptionist that answers your business phone in Tamil: no monthly
+fees, no GST needed, runs on a free server.*
+
+| | thunaivi | Most other AI phone agents |
+|---|---|---|
+| **Tamil-first** | Understands how people really say times and dates (பதினொரு மணி, பத்தரை, நாளைக்கு) and replies in spoken Tamil | English-first; Tamil is an add-on |
+| **AI cost** | 100% free, open-source AI on your own server | Paid AI services, billed per minute |
+| **Ready to use** | Dashboard, bookings, campaigns, payment reminders, call flow builder | Often a toolkit: you build the business features yourself |
+| **Phone line** | A SIP provider, or your own mobile SIM in a 4G gateway box (no GST needed) | Usually a paid SIP provider |
+| **Server** | Runs on a free server without a GPU (Oracle Cloud Always Free) | Often a GPU or paid cloud |
+| **Safe bookings** | Saves a booking only after the caller says yes to the read-back | Trusts the AI to get it right |
+| **Many businesses** | One server, many businesses, each with its own data and login | Usually one business per setup |
+| **License** | MIT: free for anyone, even commercial use | Varies; some stricter licences |
+
 <!-- Demo video: replace with the YouTube link when it is ready -->
 **▶ Demo video: coming soon.** Until then, listen to a real test call:
 [samples/ai_voice_test_call.wav](samples/ai_voice_test_call.wav)

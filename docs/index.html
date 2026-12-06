@@ -73,12 +73,13 @@
   section.alt { background: var(--soft); }
   h2 { font-size: 28px; margin: 0 0 22px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .grid.four { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
   .card { background: #fff; border: 1px solid #e3e0fb; border-radius: 14px; padding: 20px; }
   .card h3 { margin: 0 0 6px; font-size: 18px; }
   .card p { margin: 0; color: var(--muted); }
   .shot { width: 100%; border-radius: 14px; border: 1px solid #e3e0fb; box-shadow: 0 10px 30px rgba(74,58,255,.12); }
   ol li { margin-bottom: 8px; }
-  details { background: #fff; border: 1px solid #e3e0fb; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  details { background: var(--soft); border: 1px solid #e3e0fb; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
   summary { font-weight: 600; cursor: pointer; }
   code { background: #ecebff; padding: 2px 6px; border-radius: 6px; }
   footer { padding: 30px 0; color: var(--muted); font-size: 15px; border-top: 1px solid #ecebff; }
@@ -114,12 +115,30 @@
 
 <section class="alt">
   <div class="wrap">
+    <h2>Why thunaivi</h2>
+    <p><i>The free, open-source AI receptionist that answers your business phone in Tamil: no monthly
+       fees, no GST needed, runs on a free server.</i></p>
+    <div class="grid four">
+      <div class="card"><h3>Tamil-first</h3><p>Understands how people really say times and dates (பதினொரு மணி, பத்தரை, நாளைக்கு) and replies in spoken Tamil.</p></div>
+      <div class="card"><h3>100% free AI</h3><p>Open-source AI on your own server. No per-minute AI bills.</p></div>
+      <div class="card"><h3>Ready to use</h3><p>Dashboard, bookings, campaigns, payment reminders and a call flow builder, not just a toolkit.</p></div>
+      <div class="card"><h3>No GST needed</h3><p>Use a SIP provider, or your own mobile SIM in a 4G gateway box.</p></div>
+      <div class="card"><h3>Free server, no GPU</h3><p>Runs on Oracle Cloud Always Free: 4 CPU cores, 24 GB RAM.</p></div>
+      <div class="card"><h3>Safe bookings</h3><p>Saves a booking only after the caller says yes to the read-back.</p></div>
+      <div class="card"><h3>Many businesses</h3><p>One server, many businesses, each with its own data and login.</p></div>
+      <div class="card"><h3>MIT license</h3><p>Free for anyone to use, change and share, even commercially.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
     <h2>Dashboard</h2>
     <img class="shot" src="dashboard-home.png" alt="thunaivi dashboard showing calls, messages and bookings" loading="lazy">
   </div>
 </section>
 
-<section>
+<section class="alt">
   <div class="wrap">
     <h2>Who it is for</h2>
     <p>Clinics, salons, AC and appliance service, repair shops, restaurants, schools, real estate
@@ -134,7 +153,7 @@
   </div>
 </section>
 
-<section class="alt">
+<section>
   <div class="wrap">
     <h2>Questions</h2>
     <details><summary>Can an AI answer business phone calls in Tamil?</summary><p>Yes. Whisper turns Tamil speech into text, a local AI model (through Ollama) decides the reply, and a Piper Tamil voice speaks it.</p></details>
@@ -146,7 +165,7 @@
   </div>
 </section>
 
-<section>
+<section class="alt">
   <div class="wrap">
     <h2>Support thunaivi</h2>
     <p>Donations pay for cloud servers and GPU time to test better Tamil AI. Donation links are
