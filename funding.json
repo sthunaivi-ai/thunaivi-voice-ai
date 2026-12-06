@@ -1,0 +1,69 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.0.0",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Parthasarathi Kannan",
+    "email": "partha@thunaivi.io",
+    "description": "Parthasarathi Kannan is an open-source developer based in Coimbatore, Tamil Nadu, India, maintaining thunaivi (thunaivi-voice-ai), an MIT-licensed, self-hosted AI voice agent and phone receptionist built with strong Tamil and multilingual support.",
+    "webpageUrl": {
+      "url": "https://github.com/sthunaivi-ai",
+      "wellKnown": "https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/.well-known/funding-manifest-urls"
+    }
+  },
+  "projects": [
+    {
+      "guid": "thunaivi-voice-ai",
+      "name": "thunaivi-voice-ai",
+      "description": "thunaivi is a free, MIT-licensed, self-hosted AI voice agent and phone receptionist for any business. It answers inbound calls 24/7, books appointments safely after read-back confirmation, supports keypad IVR menus, transfers callers to staff, and runs outbound reminder campaigns using Whisper, Ollama, Piper TTS, Pipecat, Asterisk, and PostgreSQL Row-Level Security with zero paid AI API fees and strong Tamil and English code-mixed speech support.",
+      "webpageUrl": {
+        "url": "https://sthunaivi-ai.github.io/thunaivi-voice-ai/",
+        "wellKnown": "https://sthunaivi-ai.github.io/thunaivi-voice-ai/.well-known/funding-manifest-urls"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/sthunaivi-ai/thunaivi-voice-ai",
+        "wellKnown": "https://github.com/sthunaivi-ai/thunaivi-voice-ai/blob/main/.well-known/funding-manifest-urls"
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "artificial-intelligence",
+        "audio",
+        "bots",
+        "communication"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank-transfer",
+        "type": "bank",
+        "description": "Bank transfer to an account in India. Account details are shared directly with the funder on request."
+      },
+      {
+        "guid": "upi-india",
+        "type": "payment-provider",
+        "address": "upi://pay?pa=8870928840@yescred&pn=thunaivi&cu=INR",
+        "description": "Direct UPI donation in India: 8870928840@yescred"
+      }
+    ],
+    "plans": [
+      {
+        "guid": "foss-united-2026",
+        "status": "active",
+        "name": "Infrastructure, SIP Telephony & Tamil AI Grant (2026)",
+        "description": "Covers cloud/GPU test servers, Indian SIP trunk and 4G VoLTE GSM gateway hardware testing, and Tamil speech/LLM tuning over 12 months. Milestones: Q1 - End-to-end testing on live Asterisk with Indian SIP trunks (trunk.sh), call transfers, ARI outbound calls, and Caddy HTTPS. Q2 - GPU benchmarking and latency reduction for Whisper and open Ollama models, plus expanded Tamil time/date parsing edge cases. Q3 - Tested SIP/GSM provider configuration guides, multi-language Piper TTS templates, and OpenSSF Best Practices badge. Q4 - Production reliability hardening and quarterly FOSS United community talks/updates.",
+        "amount": 250000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "bank-transfer",
+          "upi-india"
+        ]
+      }
+    ]
+  }
+}
