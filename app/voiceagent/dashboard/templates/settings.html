@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}AI receptionist{% endblock %}
+{% block heading %}AI receptionist{% endblock %}
+{% block sub %}What your AI says and knows. Changes apply from the next call.{% endblock %}
+{% block content %}
+{% if agent.flow_on %}
+<div class="banner">{{ icon("flow", 18) }} Incoming calls follow your <a href="/flows/{{ agent.flow_id }}">call flow</a>, so the greeting and keypad menu below are not used. The business details are still used by the AI.</div>
+{% endif %}
+<form method="post" action="/settings" class="settings">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i1">{{ icon("ai") }}</span>
+      <h2>Identity</h2>
+      <p>Your business name and the first sentence callers hear.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Business name
+        <input name="business_name" value="{{ name or '' }}" required maxlength="120">
+      </label>
+      <label class="field">Greeting <span class="hint">The first sentence, in Tamil.</span>
+        <textarea name="greeting" rows="3" required maxlength="500" class="tamil-text">{{ agent.greeting or '' }}</textarea>
+      </label>
+      <label class="field small-field">Voice <span class="hint">0 to 39. Each number is a different Tamil voice.</span>
+        <input name="voice_speaker" value="{{ agent.voice_speaker if agent.voice_speaker is not none else '' }}" inputmode="numeric" placeholder="default">
+      </label>
+    </div>
+  </section>
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i3">{{ icon("message") }}</span>
+      <h2>What the AI knows</h2>
+      <p>Timings, address, services, prices, and how to behave. The AI uses only what is written here, so be complete.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Business details and instructions
+        <textarea name="instructions" rows="13" required maxlength="8000">{{ agent.instructions or '' }}</textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i2">{{ icon("transfer") }}</span>
+      <h2>Transfer to a person</h2>
+      <p>When a caller asks for a person, the AI connects them here. If nobody answers, the AI takes a message.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Staff phone number <span class="hint">Leave empty to always take a message instead.</span>
+        <input name="transfer_number" value="{{ agent.transfer_number or '' }}" placeholder="98765 43210">
+      </label>
+    </div>
+  </section>
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i4">{{ icon("keypad") }}</span>
+      <h2>Keypad menu</h2>
+      <p>Optional. Callers hear the menu instead of the greeting and can press a key, or just speak. Leave the menu empty for no keypad.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Menu callers hear
+        <textarea name="ivr_menu" rows="4" maxlength="1000" class="tamil-text" placeholder="Booking-க்கு 1 அழுத்தவும். உரிமையாளரிடம் பேச 2 அழுத்தவும்.">{{ ivr.menu or '' }}</textarea>
+      </label>
+      <div class="keys">
+        <div class="keys-head"><span></span><span>AI says</span><span>Transfer to</span><span>Note for the AI</span></div>
+        {% for k in "123456789" %}
+        {% set o = (ivr.options or {}).get(k, {}) %}
+        <div class="key-row{{ ' used' if o.say or o.transfer or o.note }}">
+          <span class="key">{{ k }}</span>
+          <input name="key_{{ k }}_say" value="{{ o.say or '' }}" aria-label="Key {{ k }}: AI says">
+          <input name="key_{{ k }}_transfer" value="{{ o.transfer or '' }}" aria-label="Key {{ k }}: transfer to" placeholder="number">
+          <input name="key_{{ k }}_note" value="{{ o.note or '' }}" aria-label="Key {{ k }}: note" placeholder="e.g. wants a booking">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card setting" id="alerts">
+    <div class="setting-info">
+      <span class="kpi-ico i2">{{ icon("bell") }}</span>
+      <h2>Alerts</h2>
+      <p>Get told at once when the AI takes a message or makes a booking. Fill one or both.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Email <span class="hint">{% if smtp %}An email for each new message and booking.{% else %}Email alerts are off on this server (no mail server set). Ask your admin.{% endif %}</span>
+        <input name="notify_email" type="email" value="{{ alerts.notify_email or '' }}" maxlength="200" placeholder="owner@example.com">
+      </label>
+      <label class="field">Webhook <span class="hint">Optional, for connecting other apps (WhatsApp tools, Slack, a CRM). We POST the details as JSON to this https address.</span>
+        <input name="notify_webhook" type="url" value="{{ alerts.notify_webhook or '' }}" maxlength="500" placeholder="https://hooks.example.com/...">
+      </label>
+      <p class="muted small">To check them, save, then use “Send a test alert” at the bottom of this page.</p>
+    </div>
+  </section>
+
+  <div class="savebar"><span class="muted small">Saved settings are used from the next call.</span><button class="btn primary">{{ icon("check", 16) }} Save changes</button></div>
+</form>
+<form method="post" action="/settings/test-alert" class="test-alert">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <button class="btn light">{{ icon("bell", 15) }} Send a test alert</button>
+  <span class="muted small">Sends one alert to the saved email and webhook.</span>
+</form>
+{% endblock %}

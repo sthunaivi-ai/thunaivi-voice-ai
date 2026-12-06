@@ -1,0 +1,6 @@
+# Install CPU-only PyTorch first (see README), then: pip install -r requirements.txt
+faster-whisper
+numpy
+scipy
+soundfile
+git+https://github.com/huggingface/parler-tts.git

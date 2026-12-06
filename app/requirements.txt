@@ -1,0 +1,9 @@
+pipecat-ai[silero,whisper,openai]==1.18.0
+pipecat-asterisk==0.1.4
+fastapi
+uvicorn[standard]
+asyncpg
+aiohttp
+# dashboard
+jinja2
+python-multipart

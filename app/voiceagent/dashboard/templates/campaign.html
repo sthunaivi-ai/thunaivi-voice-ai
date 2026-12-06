@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_progress.html" import progress %}
+{% from "_dial.html" import dial_button %}
+{% block title %}{{ camp.name }}{% endblock %}
+{% block back %}<a class="back" href="/campaigns">{{ icon("back", 15) }} Campaigns</a>{% endblock %}
+{% block heading %}{{ camp.name }} <span class="pill lg {{ camp.status }}">{{ camp.status|capitalize }}</span>{% if camp.kind == "payment" %} <span class="pill lg kind-pay">Payment reminder</span>{% endif %}{% endblock %}
+{% block sub %}{% if camp.flow_id %}Follows the call flow “{{ camp.flow_name }}”.{% else %}{{ camp.goal }}{% endif %}{% endblock %}
+{% block actions %}
+<a class="btn light" href="/campaigns/{{ camp.id }}/people.csv">{{ icon("download", 16) }} CSV</a>
+{% if camp.status != "finished" %}
+<form method="post" action="/campaigns/{{ camp.id }}/{{ 'pause' if camp.status == 'running' else 'start' }}" class="inline">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  {% if camp.status == "running" %}<button class="btn light">{{ icon("pause", 16) }} Pause</button>
+  {% else %}<button class="btn primary">{{ icon("play", 16) }} Start calling</button>{% endif %}
+</form>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if created is not none %}
+<div class="toast ok">{{ icon("check", 16) }} Saved with {{ created }} people. It is paused: check the list, then press Start.</div>
+{% endif %}
+{% if problems %}
+<div class="toast warn block">
+  <b>Skipped lines</b>
+  <ul>{% for p in problems[:50] %}<li>{{ p }}</li>{% endfor %}</ul>
+  {% if problems|length > 50 %}<p>...and {{ problems|length - 50 }} more.</p>{% endif %}
+</div>
+{% endif %}
+
+{% if money %}
+<div class="kpis">
+  <div class="kpi"><span class="kpi-ico i1">{{ icon("rupee") }}</span><span class="kpi-label">Total due</span><span class="kpi-value">₹{{ money.due|rupees }}</span></div>
+  <div class="kpi"><span class="kpi-ico i4">{{ icon("check") }}</span><span class="kpi-label">Paid</span><span class="kpi-value">₹{{ money.paid|rupees }}</span></div>
+  <div class="kpi"><span class="kpi-ico i2">{{ icon("calendar") }}</span><span class="kpi-label">Promised</span><span class="kpi-value">₹{{ money.promised|rupees }}</span></div>
+  <div class="kpi"><span class="kpi-ico i3">{{ icon("user") }}</span><span class="kpi-label">Needs you</span><span class="kpi-value">{{ money.attention }}</span></div>
+</div>
+{% endif %}
+
+<div class="grid g-2-1 top">
+  <section class="card">
+    <div class="card-head"><h2>Progress</h2><span class="muted small">{{ contacts|length }} people · reload to update</span></div>
+    {{ progress(counts) }}
+  </section>
+  <section class="card">
+    <h2>Settings</h2>
+    <dl class="facts">
+      {% if camp.flow_id %}
+      <dt>Call flow</dt><dd><a class="link" href="/flows/{{ camp.flow_id }}">{{ camp.flow_name }}</a></dd>
+      {% else %}
+      <dt>Opening</dt><dd class="tamil-text">{{ camp.opening }}</dd>
+      {% endif %}
+      <dt>Calling hours</dt><dd>{{ camp.window_start.strftime("%H:%M") }} to {{ "24:00" if camp.window_end.hour == 23 and camp.window_end.second == 59 else camp.window_end.strftime("%H:%M") }}</dd>
+      {% if camp.kind == "payment" %}
+      <dt>Call on</dt><dd>{% for d in camp.pay_days %}{% set label = PAY_DAY_CHOICES.get(d, d ~ " days") %}{{ label if loop.first else label[:1].lower() ~ label[1:] }}{{ ", " if not loop.last }}{% endfor %}</dd>
+      <dt>How to pay</dt><dd>{{ camp.pay_how }}</dd>
+      {% endif %}
+      <dt>At the same time</dt><dd>{{ camp.max_parallel }}</dd>
+      <dt>Tries</dt><dd>{{ camp.max_attempts }}{{ " per reminder day" if camp.kind == "payment" }}, {{ camp.retry_minutes }} min apart</dd>
+    </dl>
+  </section>
+</div>
+
+<div class="table-wrap">
+<table class="data">
+  {% if camp.kind == "payment" %}
+  <thead><tr><th>Person</th><th class="num">Amount</th><th>Due</th><th>Payment</th><th>Calls</th><th>Answer</th><th></th></tr></thead>
+  <tbody>
+  {% for c in contacts %}
+  {% set missed = c.id in money.missed %}
+  <tr>
+    <td><span class="who"><span class="avatar t{{ (c.name or c.phone)|tone }}">{{ (c.name or c.phone)|initials }}</span>
+      <span><b>{{ c.name or c.phone }}</b><small>{{ c.phone if c.name else "" }}{% if c.details %} · {{ c.details }}{% endif %}</small></span></span></td>
+    <td class="num nowrap"><b>₹{{ c.amount|rupees }}</b></td>
+    <td class="nowrap">{{ c.due_date.strftime("%d %b %Y") if c.due_date }}</td>
+    <td><span class="pill pay-{{ 'missed' if missed else (c.pay_status or 'none') }}">{{ "Promise missed" if missed else PAY_STATUS.get(c.pay_status, c.pay_status) }}</span>
+      {% if c.promise_date and c.pay_status == "promised" %}<small class="block muted">by {{ c.promise_date.strftime("%d %b") }}</small>{% endif %}</td>
+    <td class="nowrap"><span class="status"><i class="dot st-{{ c.status }}"></i>{{ CONTACT_STATUS.get(c.status, c.status) }}</span>
+      {% if c.status == "pending" %}<small class="block muted">next {{ (c.next_attempt_at|day).replace("Today", "today").replace("Tomorrow", "tomorrow") }}</small>{% endif %}</td>
+    <td>{{ c.result or "" }}{% if c.call_id %} <a class="link small" href="/calls/{{ c.call_id }}">call</a>{% endif %}</td>
+    <td class="right nowrap">
+      {% if c.pay_status != "paid" %}
+      <form method="post" action="/campaigns/{{ camp.id }}/people/{{ c.id }}/paid" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}"><button class="btn tiny light">{{ icon("check", 13) }} Paid</button>
+      </form>
+      {% endif %}
+      {% if c.status in ("done", "no_answer", "failed") and c.pay_status != "paid" %}
+      <form method="post" action="/campaigns/{{ camp.id }}/people/{{ c.id }}/again" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}"><button class="btn tiny light">{{ icon("calls", 13) }} Call again</button>
+      </form>
+      {% endif %}
+      {% if c.status != "do_not_call" and can_call(c.phone) %}{{ dial_button(c.phone, "/campaigns/" ~ camp.id, s.csrf, "Call myself", tiny=true) }}{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  {% else %}
+  <thead><tr><th>Person</th><th>Details</th><th>Status</th><th class="num">Tries</th><th>Answer</th><th></th></tr></thead>
+  <tbody>
+  {% for c in contacts %}
+  <tr>
+    <td><span class="who"><span class="avatar t{{ (c.name or c.phone)|tone }}">{{ (c.name or c.phone)|initials }}</span>
+      <span><b>{{ c.name or c.phone }}</b><small>{{ c.phone if c.name else "" }}</small></span></span></td>
+    <td class="clip">{{ c.details or "" }}</td>
+    <td><span class="status"><i class="dot st-{{ c.status }}"></i>{{ CONTACT_STATUS.get(c.status, c.status) }}</span></td>
+    <td class="num">{{ c.attempts }}</td>
+    <td>{{ c.result or "" }}{% if c.call_id %} <a class="link small" href="/calls/{{ c.call_id }}">call</a>{% endif %}</td>
+    <td class="right nowrap">{% if c.status != "do_not_call" and can_call(c.phone) %}{{ dial_button(c.phone, "/campaigns/" ~ camp.id, s.csrf, "Call myself", tiny=true) }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  {% endif %}
+</table>
+</div>
+{% endblock %}

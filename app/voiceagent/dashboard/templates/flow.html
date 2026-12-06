@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ flow_name or "Call flow" }}{% endblock %}
+{% block back %}<a class="back" href="/flows">{{ icon("back", 15) }} Call flows</a>{% endblock %}
+{% block heading %}{{ flow_name or "Call flow" }}{% endblock %}
+{% block sub %}Plan what people hear, step by step. Click <b class="fb-plus-demo">+</b> on a step to add what happens next.{% endblock %}
+{% block actions %}
+<button type="button" class="btn light" id="try-flow">{{ icon("play", 16) }} Try it</button>
+<details class="tpl-menu">
+  <summary class="btn light">{{ icon("grid", 16) }} Templates</summary>
+  <div class="tpl-list">
+    <p class="tpl-note">Pick one to start from. It replaces the board (nothing is saved until you press Save).</p>
+    {% for group, heading in [("outgoing", "For campaigns"), ("incoming", "For incoming calls")] %}
+    <p class="tpl-group">{{ heading }}</p>
+    {% for key, t in data.templates.items() if t.for == group %}
+    <button type="button" class="tpl" data-template="{{ key }}"><b>{{ t.title }}</b><small>{{ t.about }}</small></button>
+    {% endfor %}
+    {% endfor %}
+  </div>
+</details>
+<button class="btn primary" form="flow-form">{{ icon("check", 16) }} Save</button>
+{% endblock %}
+{% block content %}
+{% if saved %}<div class="toast ok">{{ icon("check", 16) }} Saved.
+  {%- if incoming %} Incoming calls follow this flow from the next call.{% endif %}
+  {%- if users %} Campaigns using it ({{ users|join(", ") }}) follow it from their next call.{% endif %}
+  {%- if not incoming and not users %} To use it, switch on “Use for incoming calls”, or <a href="/campaigns/new?flow={{ flow_id }}">use it in a campaign</a>.{% endif %}</div>{% endif %}
+{% if errors %}<div class="toast err block"><b>Not saved yet. Please fix:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% if warnings %}<div class="toast warn block"><b>Saved, but please check:</b><ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<noscript><div class="toast warn">The call flow page needs JavaScript. Please turn it on in your browser.</div></noscript>
+
+<form id="flow-form" method="post" action="/flows/{{ flow_id }}" class="fb-form">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <input type="hidden" name="flow" id="flow-json">
+  <div class="fb-bar">
+    <label class="fb-name">Name <input name="name" id="flow-name" value="{{ flow_name }}" maxlength="80" required></label>
+    <label class="switch"><input type="checkbox" name="flow_on" value="1" id="flow-on" {{ 'checked' if incoming }}><span></span>
+      Use for incoming calls</label>
+    <a class="link small" href="/campaigns/new?flow={{ flow_id }}">{{ icon("megaphone", 14) }} Use in a campaign</a>
+    <span class="fb-status" id="fb-status" aria-live="polite"></span>
+  </div>
+
+  <div class="fb">
+    <aside class="fb-palette" aria-label="Steps">
+      <p class="fb-title">Add a step</p>
+      {% for t, hint in [("say", "Speak a sentence"), ("menu", "Press 1, 2, 3…"),
+                         ("hours", "Open / closed paths"), ("ask", "Save the answer"),
+                         ("ai", "AI talks from here"), ("transfer", "Ring your staff"),
+                         ("hangup", "Goodbye, then end")] %}
+      <button type="button" class="fb-tool t-{{ t }}" draggable="true" data-type="{{ t }}">
+        <span class="fb-ico">{{ icon({"say": "say", "menu": "keypad", "hours": "clock", "ask": "ask", "ai": "ai", "transfer": "transfer", "hangup": "hangup"}[t], 16) }}</span>
+        <span><b>{{ data.types[t] }}</b><small>{{ hint }}</small></span>
+      </button>
+      {% endfor %}
+      <p class="fb-help small muted">Click to add it after the selected step, or drag it in.</p>
+    </aside>
+
+    <div class="fb-board">
+      <div class="fb-wrap" id="fb-wrap">
+        <div class="fb-sizer" id="fb-sizer">
+          <div class="fb-canvas" id="fb-canvas">
+            <svg class="fb-wires" id="fb-wires" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="fb-tools" role="group" aria-label="Board">
+        <button type="button" id="undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button type="button" id="redo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+        <button type="button" id="tidy" title="Put the steps in neat rows">Tidy up</button>
+      </div>
+      <div class="fb-zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoom-out" title="Smaller" aria-label="Zoom out">−</button>
+        <span id="zoom-level">100%</span>
+        <button type="button" id="zoom-in" title="Bigger" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-fit" class="fit" title="Show the whole flow">Fit</button>
+      </div>
+    </div>
+
+    <aside class="fb-inspector" id="fb-inspector" aria-live="polite"></aside>
+  </div>
+</form>
+
+{# Icons for the script to reuse (no inline SVG strings in JS). #}
+{% for name in ["start", "say", "keypad", "clock", "ask", "ai", "transfer", "hangup", "trash", "x", "play", "check"] %}
+<template id="ico-{{ name }}">{{ icon(name, 15) }}</template>
+{% endfor %}
+<script type="application/json" id="flow-data">{{ data|tojson }}</script>
+<script src="/static/flow.js" defer></script>
+{% endblock %}

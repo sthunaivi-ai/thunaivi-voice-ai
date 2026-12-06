@@ -1,0 +1,117 @@
+name: voiceagent
+
+# Asterisk and the app use the server's own network (host mode) so they can talk over
+# 127.0.0.1: Asterisk -> app (call audio, port 7860) and app/dashboard -> Asterisk (outbound
+# calls and the dashboard's Call button, ARI 8088).
+# The other services are published on 127.0.0.1 only. Nothing but SIP and call audio is
+# reachable from the internet.
+services:
+  # Phone system. Host networking so SIP (UDP 5060) and call audio (UDP 10000-10999)
+  # work without NAT problems. Linux server only.
+  asterisk:
+    image: andrius/asterisk:23.5.0_debian-forky
+    network_mode: host
+    volumes:
+      - ./asterisk:/etc/asterisk:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  # Call handling: speech-to-text, AI, tools, outbound dialer. Listens on 127.0.0.1:7860 only.
+  app:
+    build: ./app
+    network_mode: host
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://app_user:${APP_DB_PASSWORD}@127.0.0.1:55432/voiceagent
+      OLLAMA_URL: http://127.0.0.1:55434/v1
+      TTS_URL: http://127.0.0.1:55000/synthesize
+      ARI_URL: http://127.0.0.1:8088/ari
+    command: ["uvicorn", "voiceagent.main:app", "--host", "127.0.0.1", "--port", "7860"]
+    volumes:
+      - model-cache:/root/.cache
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      tts:
+        condition: service_started
+    restart: unless-stopped
+
+  # Web dashboard for business owners and the admin. Listens on 127.0.0.1:8080 only:
+  # open it through Caddy (HTTPS, below) or an SSH tunnel.
+  dashboard:
+    build: ./app
+    network_mode: host
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://app_user:${APP_DB_PASSWORD}@127.0.0.1:55432/voiceagent
+      ARI_URL: http://127.0.0.1:8088/ari     # the Call button asks Asterisk to ring
+    command: ["uvicorn", "voiceagent.dashboard.app:app", "--host", "127.0.0.1", "--port", "8080",
+              "--proxy-headers", "--forwarded-allow-ips", "127.0.0.1"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # HTTPS for the dashboard with a free automatic certificate. Needs a domain name pointing
+  # to this server (DASHBOARD_DOMAIN in .env) and TCP ports 80 + 443 open.
+  # Start with: docker compose --profile web up -d
+  caddy:
+    image: caddy:2
+    profiles: ["web"]
+    network_mode: host
+    environment:
+      DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - dashboard
+    restart: unless-stopped
+
+  # Tamil voice (Piper).
+  tts:
+    build: ./tts
+    ports:
+      - "127.0.0.1:55000:5000"
+    restart: unless-stopped
+
+  # AI brain. Pull the model once: docker compose exec ollama ollama pull qwen3:4b-instruct
+  ollama:
+    image: ollama/ollama
+    environment:
+      OLLAMA_NUM_PARALLEL: "4"
+      OLLAMA_KEEP_ALIVE: "24h"
+    ports:
+      - "127.0.0.1:55434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: voiceagent
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d voiceagent"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  ollama:
+  model-cache:
+  caddy-data:
+  caddy-config:

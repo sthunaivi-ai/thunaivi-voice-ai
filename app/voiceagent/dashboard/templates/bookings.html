@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Bookings{% endblock %}
+{% block heading %}Bookings{% endblock %}
+{% block sub %}Appointments, visits and tables your AI booked.{% endblock %}
+{% block actions %}<a class="btn light" href="/bookings.csv">{{ icon("download", 16) }} CSV</a>
+<a class="btn light" href="/resources">{{ icon("clock", 16) }} Booking hours</a>
+{% if has_resources %}<a class="btn primary" href="/bookings/new">{{ icon("plus", 16) }} Add booking</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="segmented">
+    <a href="/bookings" class="{{ 'on' if when != 'past' }}">Upcoming</a>
+    <a href="/bookings?when=past" class="{{ 'on' if when == 'past' }}">Past</a>
+  </div>
+  {% if tomorrow_count %}
+  <form method="post" action="/bookings/remind" class="inline">
+    <input type="hidden" name="csrf" value="{{ s.csrf }}">
+    <button class="btn light" title="Makes a campaign; you check it and press Start">{{ icon("megaphone", 15) }} Remind tomorrow's {{ tomorrow_count }} customer{{ "s" if tomorrow_count != 1 }}</button>
+  </form>
+  {% endif %}
+</div>
+{% if rows %}
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>When</th><th>Customer</th><th>What</th><th>Notes</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for b in rows %}
+  <tr class="{{ 'faded' if b.status == 'cancelled' }}">
+    <td><span class="date-tile sm"><b>{{ b.starts_at|day }}</b><small>{{ b.starts_at|time }}</small></span></td>
+    <td><span class="who"><span class="avatar t{{ b.customer_name|tone }}">{{ (b.customer_name or b.customer_phone)|initials }}</span>
+      <span><b>{{ b.customer_name or "Customer" }}</b><small>{{ b.customer_phone or "" }}</small></span></span></td>
+    <td>{{ b.what }}</td>
+    <td class="clip">{{ b.notes or "" }}</td>
+    <td><span class="pill {{ 'booked' if b.status == 'confirmed' else 'failed' }}">{{ b.status|capitalize }}</span>
+      {% if b.call_id %}<a class="link small" href="/calls/{{ b.call_id }}">call</a>{% endif %}</td>
+    <td class="right">
+      {% if b.status == "confirmed" and when != "past" %}
+      <a class="btn tiny light" href="/bookings/{{ b.id }}/move">{{ icon("move", 13) }} Move</a>
+      <form method="post" action="/bookings/{{ b.id }}/cancel" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}">
+        <button class="btn tiny danger">Cancel</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty card">{{ icon("calendar", 22) }}<p>No bookings {{ "yet" if when != "past" else "in the past" }}.</p></div>
+{% endif %}
+{% endblock %}

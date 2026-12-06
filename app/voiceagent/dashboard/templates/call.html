@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_dial.html" import dial_button %}
+{% block title %}Call{% endblock %}
+{# While the call is going on, the page reloads itself every few seconds (no script needed). #}
+{% block head %}{% if live %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block back %}<a class="back" href="/calls">{{ icon("back", 15) }} Calls</a>{% endblock %}
+{% block heading %}{{ (message.name if message and message.name) or call.caller or "Unknown caller" }}{% endblock %}
+{% block sub %}{{ DIRECTIONS.get(call.direction, ("in", call.direction))[1] }} · {{ call.started_at|local }}{% endblock %}
+{% block actions %}<span class="pill lg {{ call.outcome or 'live' }}">{{ OUTCOMES.get(call.outcome, call.outcome) }}</span>
+{% if can_call(call.caller) and not live and not dnc %}{{ dial_button(call.caller, "/calls/" ~ call.id, s.csrf, "Call back") }}{% endif %}{% endblock %}
+{% block content %}
+<div class="grid g-2-1 top">
+  <div class="stack">
+  <section class="card">
+    {% if call.direction == "manual" %}
+    <div class="card-head"><h2>Conversation</h2></div>
+    <div class="empty">{{ icon("calls", 22) }}<p>{% if live %}Calling now. This page updates by itself.{% else %}You called this customer yourself. Calls you make are not recorded.{% endif %}</p></div>
+    {% else %}
+    <div class="card-head"><h2>Conversation</h2><span class="muted small">{{ transcript|length }} turns{% if live %} · updates by itself{% endif %}</span></div>
+    {% if transcript %}
+    <div class="convo">
+      {% for line in transcript %}
+      <div class="bubble-row {{ 'ai' if line.role == 'assistant' else 'cust' }}">
+        <span class="avatar {{ 'ai-av' if line.role == 'assistant' else 't' ~ (call.caller|tone) }}">{% if line.role == "assistant" %}{{ icon("ai", 15) }}{% else %}{{ ((message.name if message and message.name) or call.caller)|initials }}{% endif %}</span>
+        <div class="bubble"><small>{{ "AI receptionist" if line.role == "assistant" else "Customer" }}</small>{{ line.text }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">{{ icon("message", 22) }}<p>No conversation saved{% if live %} yet: the call is still going on. This page updates by itself{% endif %}.</p></div>
+    {% endif %}
+    {% endif %}
+  </section>
+
+  <section class="card" id="notes">
+    <div class="card-head"><h2>{{ icon("note", 17) }} Notes</h2>{% if not live %}<span class="muted small">Only your team sees these.</span>{% endif %}</div>
+    {% if live %}
+    {% if call.notes %}<p class="pre">{{ call.notes }}</p>{% endif %}
+    <p class="muted small">You can add a note when the call ends.</p>
+    {% else %}
+    <form method="post" action="/calls/{{ call.id }}/notes" class="note-form">
+      <input type="hidden" name="csrf" value="{{ s.csrf }}">
+      <textarea name="notes" rows="3" maxlength="4000" placeholder="e.g. Called back, wants the visit on Friday morning" aria-label="Notes">{{ call.notes or "" }}</textarea>
+      <div><button class="btn light">{{ icon("check", 15) }} Save note</button></div>
+    </form>
+    {% endif %}
+  </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="facts">
+        <dt>Customer</dt><dd>{{ call.caller or "Unknown" }}{% if dnc %} <span class="pill do_not_call">Do not call</span>{% endif %}</dd>
+        <dt>Business number</dt><dd>{{ call.number or "-" }}</dd>
+        <dt>Direction</dt>{% set d = DIRECTIONS.get(call.direction, ("in", call.direction)) %}<dd>{{ icon(d[0], 14) }} {{ d[1] }}</dd>
+        <dt>Length</dt><dd>{{ call_length(call) or ("Still on the call" if live else "Not known") }}</dd>
+      </dl>
+      {% if call.caller and can_call(call.caller) and not dnc and not live %}
+      <div class="row-actions">
+        <a class="btn tiny light" href="/bookings/new?phone={{ call.caller|urlencode }}">{{ icon("calendar", 13) }} Add booking</a>
+        <form method="post" action="/donotcall" class="inline">
+          <input type="hidden" name="csrf" value="{{ s.csrf }}">
+          <input type="hidden" name="phone" value="{{ call.caller }}">
+          <input type="hidden" name="reason" value="Added from a call">
+          <input type="hidden" name="back" value="/calls/{{ call.id }}">
+          <button class="btn tiny light" title="No campaign will call this number, and the Call button refuses it">{{ icon("ban", 13) }} Do not call</button>
+        </form>
+      </div>
+      {% endif %}
+    </section>
+    {% if message %}
+    <section class="card accent{{ ' done' if call.done_at }}">
+      <h2>{{ icon("message", 17) }} Message for you</h2>
+      <p class="big">{{ message.message }}</p>
+      <p class="muted">{{ message.name }}{% if message.phone %} · {{ message.phone }}{% endif %}</p>
+      <form method="post" action="/calls/{{ call.id }}/done" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}">
+        {% if call.done_at %}
+        <p class="done-line">{{ icon("check", 15) }} Done {{ call.done_at|local }}
+          <input type="hidden" name="done" value="0"><button class="link-btn">Undo</button></p>
+        {% else %}
+        <input type="hidden" name="done" value="1">
+        <button class="btn primary">{{ icon("check", 15) }} Mark as done</button>
+        {% endif %}
+      </form>
+    </section>
+    {% endif %}
+    {% if answers %}
+    <section class="card accent">
+      <h2>{{ icon("ask", 17) }} Answers from the call flow</h2>
+      <dl class="answers">
+        {% for a in answers %}<dt>{{ a.label }}</dt><dd>{{ a.answer or "no answer" }}</dd>{% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+    {% for b in bookings %}
+    <section class="card accent green">
+      <h2>{{ icon("calendar", 17) }} Booking</h2>
+      <p class="big">{{ b.starts_at|local }}</p>
+      <p class="muted">{{ b.what }} · {{ b.customer_name }} ({{ b.customer_phone }}){% if b.notes %} · {{ b.notes }}{% endif %} · {{ b.status }}</p>
+    </section>
+    {% endfor %}
+    {% if contact %}
+    <section class="card accent">
+      <h2>{{ icon("megaphone", 17) }} Campaign</h2>
+      <p><a href="/campaigns/{{ contact.campaign_id }}">{{ contact.campaign }}</a></p>
+      <p class="muted">Answer: {{ contact.result or "not saved" }} · {{ CONTACT_STATUS.get(contact.status, contact.status) }}</p>
+    </section>
+    {% endif %}
+    {% if call.caller %}
+    <section class="card">
+      <h2>{{ icon("clock", 17) }} Earlier calls with this number</h2>
+      {% if history %}
+      <ul class="history">
+        {% for h in history %}
+        <li><a href="/calls/{{ h.id }}">
+          <span class="nowrap">{{ h.started_at|day }}, {{ h.started_at|time }}</span>
+          <span class="pill {{ h.outcome or 'live' }}">{{ OUTCOMES.get(h.outcome, h.outcome) }}</span>
+          {% if h.message_text or h.notes %}<small class="clip1 muted">{{ h.message_text or h.notes }}</small>{% endif %}
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% if history_total > history|length %}<p class="small"><a href="/calls?q={{ call.caller|urlencode }}">See all {{ history_total }} calls</a></p>{% endif %}
+      {% else %}
+      <p class="muted small">This is the first call with this number.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth %}
+<div class="auth">
+  <section class="auth-art">
+    <a class="brand" href="/login"><img src="/static/logo-white.png" alt="thunaivi" width="172" height="35"></a>
+    <div class="auth-copy">
+      <p class="kicker">AI phone receptionist</p>
+      <h1>Every call answered.<br>In Tamil. Day and night.</h1>
+      <p class="tamil">உங்கள் வணிகத்துக்கு எப்போதும் பதில் சொல்லும் AI குரல் உதவியாளர்.</p>
+      <ul class="auth-points">
+        <li>{{ icon("calendar", 16) }} Takes bookings and messages</li>
+        <li>{{ icon("transfer", 16) }} Connects callers to your staff</li>
+        <li>{{ icon("megaphone", 16) }} Calls your customers with reminders</li>
+      </ul>
+    </div>
+    <svg class="wave" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+      {% for i in range(60) %}
+      {% set h = [8, 18, 34, 52, 70, 88, 70, 46, 28, 60, 92, 74, 40, 22, 12][i % 15] * (0.55 + (i * 37 % 10) / 22) %}
+      <rect x="{{ i * 10 + 2 }}" y="{{ 60 - h / 2 }}" width="5" height="{{ h }}" rx="2.5"/>
+      {% endfor %}
+    </svg>
+  </section>
+  <section class="auth-form">
+    <form method="post" action="/login" class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="muted">Log in to your dashboard.</p>
+      {% if error %}<div class="toast err">{{ icon("x", 16) }} {{ error }}</div>{% endif %}
+      <label class="field">Email
+        <input type="email" name="email" value="{{ email or '' }}" required autofocus autocomplete="username" placeholder="you@business.com">
+      </label>
+      <label class="field">Password
+        <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••••">
+      </label>
+      <button class="btn primary wide">Log in {{ icon("arrow", 16) }}</button>
+      <p class="muted small center">Forgot your password? Ask your admin to reset it.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+# HTTPS in front of the dashboard. Caddy gets and renews the certificate by itself.
+# DASHBOARD_DOMAIN comes from .env, e.g. app.yourbusiness.in (its DNS must point to this server).
+{$DASHBOARD_DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8080
+}

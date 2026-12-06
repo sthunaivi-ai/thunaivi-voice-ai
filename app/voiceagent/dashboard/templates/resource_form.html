@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ res.name or "New bookable item" }}{% endblock %}
+{% block back %}<a class="back" href="/resources">{{ icon("back", 15) }} Booking hours</a>{% endblock %}
+{% block heading %}{{ res.name or "New bookable item" }}{% endblock %}
+{% block sub %}For example "Technician visit", "Table" or "Dr. Kumar".{% endblock %}
+{% block content %}
+<form method="post" action="/resources" class="settings">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <input type="hidden" name="id" value="{{ res.id or '' }}">
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i3">{{ icon("calendar") }}</span>
+      <h2>Basics</h2>
+      <p>The slot length and how many bookings fit in one slot (for example 8 tables, or 2 technicians).</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Name <input name="name" value="{{ res.name or '' }}" required maxlength="100"></label>
+      <div class="row">
+        <label class="field">Slot length (minutes) <input name="slot_minutes" value="{{ res.slot_minutes or '' }}" required inputmode="numeric"></label>
+        <label class="field">Bookings per slot <input name="capacity" value="{{ res.capacity or '' }}" required inputmode="numeric"></label>
+      </div>
+      <label class="switch"><input type="checkbox" name="active" value="1" {{ 'checked' if res.active }}><span></span> Customers can book this</label>
+    </div>
+  </section>
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i1">{{ icon("clock") }}</span>
+      <h2>Open hours</h2>
+      <p>Write times like <code>10:00-13:00, 14:00-18:00</code>. Leave a day empty when closed.</p>
+    </div>
+    <div class="setting-fields">
+      {% for key, label in WEEKDAYS.items() %}
+      <label class="day-row"><span>{{ label }}</span><input name="hours_{{ key }}" value="{{ hours_text[key] }}" placeholder="Closed"></label>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="savebar"><a class="btn light" href="/resources">Cancel</a><button class="btn primary">{{ icon("check", 16) }} Save</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ "Move booking" if move else "Add booking" }}{% endblock %}
+{% block back %}<a class="back" href="/bookings">{{ icon("back", 15) }} Bookings</a>{% endblock %}
+{% block heading %}{{ "Move booking" if move else "Add booking" }}{% endblock %}
+{% block sub %}{% if move %}{{ move.customer_name or "Customer" }} · {{ move.what }} · now {{ move.starts_at|local }}{% else %}For a customer who called you or walked in. Only free times can be booked.{% endif %}{% endblock %}
+{% block content %}
+<form method="post" action="{{ '/bookings/' ~ move.id ~ '/move' if move else '/bookings' }}" class="settings">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i3">{{ icon("calendar") }}</span>
+      <h2>{{ "New time" if move else "When" }}</h2>
+      <p>{% if move %}If the new time is not free, the booking stays as it is.{% else %}Times follow your <a href="/resources">booking hours</a> and closed days.{% endif %}</p>
+    </div>
+    <div class="setting-fields">
+      {% if not move %}
+      <label class="field">What
+        <select name="resource" required>
+          {% if resources|length != 1 %}<option value="">Pick one</option>{% endif %}
+          {% for r in resources %}<option value="{{ r.id }}"{{ ' selected' if f.resource == r.id|string }}>{{ r.name }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      <div class="row">
+        <label class="field">Date <input type="date" name="day" required value="{{ f.day }}"></label>
+        <label class="field">Time <input type="time" name="time" required value="{{ f.time }}" step="300"></label>
+      </div>
+    </div>
+  </section>
+  {% if not move %}
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i1">{{ icon("user") }}</span>
+      <h2>Customer</h2>
+      <p>The name and phone number for the booking.</p>
+    </div>
+    <div class="setting-fields">
+      <div class="row">
+        <label class="field">Name <input name="name" required maxlength="120" value="{{ f.name }}"></label>
+        <label class="field">Phone <input name="phone" maxlength="20" inputmode="tel" placeholder="98765 43210" value="{{ f.phone }}"></label>
+      </div>
+      <label class="field">Notes <span class="hint">optional</span><input name="notes" maxlength="500" value="{{ f.notes }}" placeholder="e.g. AC not cooling, 4 people"></label>
+    </div>
+  </section>
+  {% endif %}
+  <div class="savebar"><a class="btn light" href="/bookings">Cancel</a><button class="btn primary">{{ icon("check", 16) }} {{ "Move booking" if move else "Add booking" }}</button></div>
+</form>
+{% endblock %}

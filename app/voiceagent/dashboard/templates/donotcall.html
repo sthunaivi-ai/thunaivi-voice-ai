@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Do not call{% endblock %}
+{% block back %}<a class="back" href="/campaigns">{{ icon("back", 15) }} Campaigns</a>{% endblock %}
+{% block heading %}Do-not-call list{% endblock %}
+{% block sub %}People who asked not to be called. No campaign calls them, and the Call button refuses them.{% endblock %}
+{% block content %}
+<div class="grid g-2-1 top">
+  <section class="card">
+    <div class="card-head"><h2>{{ rows|length }} number{{ "s" if rows|length != 1 }}</h2></div>
+    {% if rows %}
+    <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Phone</th><th>Why</th><th>Added</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="nowrap"><a href="/calls?q={{ r.phone|urlencode }}">{{ r.phone }}</a></td>
+        <td>{{ r.reason or "" }}</td>
+        <td class="nowrap">{{ r.created_at|day }}</td>
+        <td class="right">
+          <form method="post" action="/donotcall/remove" class="inline">
+            <input type="hidden" name="csrf" value="{{ s.csrf }}">
+            <input type="hidden" name="phone" value="{{ r.phone }}">
+            <button class="btn tiny light">{{ icon("trash", 13) }} Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="empty">{{ icon("ban", 22) }}<p>Nobody yet. When someone tells the AI “don't call me again”, they are added here.</p></div>
+    {% endif %}
+  </section>
+  <aside class="stack">
+    <form method="post" action="/donotcall" class="card">
+      <input type="hidden" name="csrf" value="{{ s.csrf }}">
+      <h2>{{ icon("ban", 17) }} Add a number</h2>
+      <label class="field">Phone number <input name="phone" required maxlength="20" inputmode="tel" placeholder="98765 43210" value="{{ f.phone or '' }}"></label>
+      <label class="field">Why <span class="hint">optional</span><input name="reason" maxlength="200" placeholder="Asked on WhatsApp" value="{{ f.reason or '' }}"></label>
+      <button class="btn primary wide">{{ icon("plus", 15) }} Add</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

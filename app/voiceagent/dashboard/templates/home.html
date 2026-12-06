@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Overview{% endblock %}
+{% block heading %}{{ greeting }}{% endblock %}
+{% block sub %}{{ today.strftime("%A, %d %B") }} · Here is how your AI receptionist is doing.{% endblock %}
+{% block actions %}
+  {% if numbers %}<span class="chip">{{ icon("calls", 15) }} {{ numbers|join(", ") }}</span>{% endif %}
+  <a class="btn primary" href="/campaigns">{{ icon("calls", 16) }} Test call</a>
+{% endblock %}
+{% block content %}
+{% if not numbers %}
+<div class="banner">{{ icon("calls", 18) }} No phone number is linked yet. Ask your admin to add one so customers can reach your AI.</div>
+{% endif %}
+
+<div class="kpis">
+  <div class="kpi"><span class="kpi-ico i1">{{ icon("calls") }}</span><span class="kpi-label">Calls today</span><span class="kpi-value">{{ stats.calls_today }}</span></div>
+  <a class="kpi" href="/calls?show=todo"><span class="kpi-ico i2">{{ icon("message") }}</span><span class="kpi-label">To call back</span><span class="kpi-value">{{ stats.todo }}</span></a>
+  <div class="kpi"><span class="kpi-ico i3">{{ icon("calendar") }}</span><span class="kpi-label">Upcoming bookings</span><span class="kpi-value">{{ upcoming }}</span></div>
+  <div class="kpi"><span class="kpi-ico i4">{{ icon("spark") }}</span><span class="kpi-label">Booked by AI, 7 days</span><span class="kpi-value">{{ stats.booked_week }}</span></div>
+</div>
+
+<div class="grid g-2-1">
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Calls, last 7 days</h2><p class="muted small">{{ stats.calls_week }} calls in total</p></div>
+      <div class="legend">{% for name, color in week.series %}<span><i class="sw" data-c="{{ loop.index }}"></i>{{ name }}</span>{% endfor %}</div>
+    </div>
+    {% if week.empty %}
+    <div class="empty">{{ icon("calls", 22) }}<p>No calls in the last 7 days yet.</p></div>
+    {% else %}
+    <svg class="chart" viewBox="0 0 {{ week.w }} {{ week.h }}" role="img" aria-label="Calls per day for the last 7 days, incoming and outgoing">
+      {% for t in week.ticks %}
+      <line x1="{{ week.left }}" x2="{{ week.right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="{{ 'axis' if loop.first else 'gridline' }}"/>
+      <text x="{{ week.left - 8 }}" y="{{ t.y + 4 }}" class="tick" text-anchor="end">{{ t.label }}</text>
+      {% endfor %}
+      {% for c in week.cols %}
+      <g class="col">
+        <title>{{ c.title }}</title>
+        <rect class="hit" x="{{ c.cx - 26 }}" y="0" width="52" height="{{ week.base }}"/>
+        {% for sg in c.segs %}<path d="{{ sg.path }}" fill="{{ sg.color }}"/>{% endfor %}
+        {% if c.total %}<text x="{{ c.cx }}" y="{{ c.cap_y }}" class="cap" text-anchor="middle">{{ c.total }}</text>{% endif %}
+        <text x="{{ c.cx }}" y="{{ week.label_y }}" class="xlab" text-anchor="middle">{{ c.label }}</text>
+      </g>
+      {% endfor %}
+    </svg>
+    <details class="table-view">
+      <summary>Show as table</summary>
+      <table class="mini-table">
+        <thead><tr><th>Day</th><th class="num">Incoming</th><th class="num">Outgoing</th><th class="num">Total</th></tr></thead>
+        <tbody>{% for d in days %}<tr><td>{{ d.date.strftime("%a %d %b") }}</td><td class="num">{{ d.inbound }}</td><td class="num">{{ d.outbound }}</td><td class="num">{{ d.inbound + d.outbound }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>What the AI did</h2><p class="muted small">Call results, last 7 days</p></div></div>
+    <svg class="chart hb" viewBox="0 0 {{ outcomes.w }} {{ outcomes.h }}" role="img" aria-label="Call results in the last 7 days">
+      {% for r in outcomes.rows %}
+      <g><title>{{ r.label }}: {{ r.value }}</title>
+        <text x="0" y="{{ r.text_y }}" class="rowlab">{{ r.label }}</text>
+        <line x1="{{ outcomes.label_w }}" x2="{{ outcomes.label_w }}" y1="{{ r.text_y - 14 }}" y2="{{ r.text_y + 4 }}" class="axis"/>
+        {% if r.path %}<path d="{{ r.path }}" fill="{{ outcomes.color }}"/>{% endif %}
+        <text x="{{ r.value_x }}" y="{{ r.text_y }}" class="cap">{{ r.value }}</text>
+      </g>
+      {% endfor %}
+    </svg>
+  </section>
+</div>
+
+<div class="grid g-2-1">
+  <section class="card flush">
+    <div class="card-head pad"><h2>Latest calls</h2><a class="link" href="/calls">View all {{ icon("arrow", 14) }}</a></div>
+    {% if recent %}
+    <ul class="feed">
+      {% for c in recent %}
+      <li>
+        <a href="/calls/{{ c.id }}">
+          <span class="avatar t{{ (c.message_name or c.caller)|tone }}">{{ (c.message_name or c.caller)|initials }}</span>
+          <span class="feed-main">
+            <b>{{ c.message_name or c.caller or "Unknown caller" }}</b>
+            {% set d = DIRECTIONS.get(c.direction, ("in", c.direction)) %}
+            <small>{{ icon(d[0], 13) }} {{ d[1] }}{% if c.message_name %} · {{ c.caller }}{% endif %} · {{ c.started_at|day }}, {{ c.started_at|time }}{% if c.message_text %} · “{{ c.message_text }}”{% endif %}</small>
+          </span>
+          <span class="pill {{ c.outcome or 'live' }}">{{ OUTCOMES.get(c.outcome, c.outcome) }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">{{ icon("calls", 22) }}<p>No calls yet. Make a test call to see one here.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="card flush">
+    <div class="card-head pad"><h2>Next bookings</h2><a class="link" href="/bookings">All {{ icon("arrow", 14) }}</a></div>
+    {% if next_bookings %}
+    <ul class="agenda">
+      {% for b in next_bookings %}
+      <li>
+        <span class="date-tile"><b>{{ b.starts_at|day }}</b><small>{{ b.starts_at|time }}</small></span>
+        <span><b>{{ b.customer_name or "Customer" }}</b><small>{{ b.what }}{% if b.notes %} · {{ b.notes }}{% endif %}</small></span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">{{ icon("calendar", 22) }}<p>No upcoming bookings.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

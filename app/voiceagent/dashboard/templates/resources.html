@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Booking hours{% endblock %}
+{% block heading %}Booking hours{% endblock %}
+{% block sub %}What customers can book by phone, and when. Empty = the AI does not take bookings.{% endblock %}
+{% block actions %}<a class="btn primary" href="/resources/new">{{ icon("plus", 16) }} Add bookable item</a>{% endblock %}
+{% block content %}
+{% if rows %}
+<div class="cards wide">
+  {% for r in rows %}
+  <a class="card res{{ ' off' if not r.active }}" href="/resources/{{ r.id }}">
+    <div class="res-top">
+      <span class="kpi-ico i3">{{ icon("calendar") }}</span>
+      <div><h2>{{ r.name }}</h2><p class="muted small">{{ r.slot_minutes }} min slots · {{ r.capacity }} per slot{% if not r.active %} · switched off{% endif %}</p></div>
+    </div>
+    <div class="week">
+      {% for key, label in WEEKDAYS.items() %}
+      {% set h = format_hours(r.hours.get(key)) %}
+      <div class="wd{{ ' closed' if not h }}"><b>{{ label[:3] }}</b><span>{{ h or "Closed" }}</span></div>
+      {% endfor %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty card">{{ icon("calendar", 22) }}<p>Nothing bookable yet. Add a technician visit, a table, a doctor's slot...</p></div>
+{% endif %}
+
+<section class="card closed-days" id="closed">
+  <div class="card-head"><h2>{{ icon("calendar", 17) }} Closed days</h2><span class="muted small">Holidays and leave</span></div>
+  <p class="muted small">On these days the AI tells callers you are closed and takes a message, takes no bookings, and campaigns do not call.</p>
+  {% if closed %}
+  <ul class="closed-list">
+    {% for c in closed %}
+    <li>
+      <span class="date-tile sm"><b>{{ c.day.strftime("%d %b") }}</b><small>{{ c.day.strftime("%a") }}</small></span>
+      <span class="grow">{{ c.note or "Closed" }}{% if c.day == today %} <span class="pill paused">Today</span>{% endif %}</span>
+      <form method="post" action="/holidays/{{ c.day.isoformat() }}/delete" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}">
+        <button class="btn tiny light" aria-label="Remove {{ c.day.strftime('%d %b') }}">{{ icon("trash", 13) }} Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="/holidays" class="row closed-add">
+    <input type="hidden" name="csrf" value="{{ s.csrf }}">
+    <label class="field">Date <input type="date" name="day" required min="{{ today.isoformat() }}" value="{{ holiday.day or '' }}"></label>
+    <label class="field grow">Reason (optional)<input name="note" maxlength="80" placeholder="Pongal" value="{{ holiday.note or '' }}"></label>
+    <div><button class="btn primary">{{ icon("plus", 15) }} Add closed day</button></div>
+  </form>
+</section>
+{% endblock %}

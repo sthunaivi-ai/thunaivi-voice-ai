@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}All businesses{% endblock %}
+{% block heading %}All businesses{% endblock %}
+{% block sub %}{{ rows|length }} businesses on this server · {{ rows|sum(attribute="calls_7d") }} calls in the last 7 days{% endblock %}
+{% block content %}
+{% if created %}<div class="toast ok">{{ icon("check", 16) }} Business "{{ created }}" created.</div>{% endif %}
+{% if secret %}
+<div class="secret">
+  <span class="kpi-ico i4">{{ icon("key") }}</span>
+  <div>
+    <p>Login for <b>{{ secret[0] }}</b>, password: <code>{{ secret[1] }}</code></p>
+    <p class="small">Copy it now and send it to the owner. It is shown only once. They can change it under Account.</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid g-2-1 top">
+  <div class="stack">
+    {% for b in rows %}
+    <section class="card biz">
+      <div class="biz-top">
+        <span class="avatar sq lg t{{ b.name|tone }}">{{ b.name|initials }}</span>
+        <div class="grow"><h2>{{ b.name }}</h2>
+          <p class="muted small">{{ b.calls_7d }} calls in 7 days · up to {{ b.max_concurrent_calls }} at once</p></div>
+        <form method="post" action="/admin/businesses/{{ b.id }}/open" class="inline">
+          <input type="hidden" name="csrf" value="{{ s.csrf }}">
+          <button class="btn light">Open {{ icon("arrow", 15) }}</button>
+        </form>
+      </div>
+      <div class="biz-cols">
+        <div>
+          <span class="label">{{ icon("calls", 14) }} Phone numbers</span>
+          <p>{{ b.numbers or "None yet" }}</p>
+          <form method="post" action="/admin/businesses/{{ b.id }}/number" class="mini">
+            <input type="hidden" name="csrf" value="{{ s.csrf }}">
+            <input name="number" placeholder="Add a number" required><button class="btn tiny light">Add</button>
+          </form>
+        </div>
+        <div>
+          <span class="label">{{ icon("user", 14) }} Owner logins</span>
+          <p>{{ b.owners or "None yet" }}</p>
+          <form method="post" action="/admin/businesses/{{ b.id }}/owner" class="mini">
+            <input type="hidden" name="csrf" value="{{ s.csrf }}">
+            <input name="email" type="email" placeholder="owner@email.com" required><button class="btn tiny light">Add</button>
+          </form>
+        </div>
+        <div>
+          <span class="label">{{ icon("calls", 14) }} Calls at once</span>
+          <form method="post" action="/admin/businesses/{{ b.id }}/limit" class="mini">
+            <input type="hidden" name="csrf" value="{{ s.csrf }}">
+            <input name="max_calls" value="{{ b.max_concurrent_calls }}" inputmode="numeric" class="narrow"><button class="btn tiny light">Set</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="stack">
+    <form method="post" action="/admin/businesses" class="card hero-card">
+      <span class="kpi-ico i1">{{ icon("building") }}</span>
+      <h2>Add a business</h2>
+      <input type="hidden" name="csrf" value="{{ s.csrf }}">
+      <label class="field">Business name <input name="name" required maxlength="120"></label>
+      <label class="field">Phone number <span class="hint">Optional. The number customers call.</span><input name="number"></label>
+      <label class="field">Owner's email <span class="hint">Optional. Creates their login.</span><input name="owner_email" type="email"></label>
+      <label class="field">Calls at the same time <input name="max_calls" value="2" inputmode="numeric" required></label>
+      <button class="btn primary wide">{{ icon("plus", 16) }} Create business</button>
+    </form>
+    <form method="post" action="/admin/reset-password" class="card">
+      <h2>{{ icon("key", 16) }} Reset a password</h2>
+      <input type="hidden" name="csrf" value="{{ s.csrf }}">
+      <label class="field">Login email <input name="email" type="email" required></label>
+      <button class="btn light wide">Make a new password</button>
+      <p class="hint">The old password stops working and the user is logged out.</p>
+    </form>
+  </aside>
+</div>
+{% endblock %}

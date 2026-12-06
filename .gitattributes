@@ -1,0 +1,4 @@
+# Scripts and configs run on Linux: always keep LF line endings, even when edited on Windows.
+* text=auto eol=lf
+*.wav binary
+*.onnx binary

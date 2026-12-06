@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}New campaign{% endblock %}
+{% block back %}<a class="back" href="/campaigns">{{ icon("back", 15) }} Campaigns</a>{% endblock %}
+{% block heading %}New campaign{% endblock %}
+{% block sub %}Pick the type, then: what to say, who to call, and when.{% endblock %}
+{% block content %}
+<form method="post" action="/campaigns" enctype="multipart/form-data" class="settings camp-form">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+
+  <div class="kind-pick" role="radiogroup" aria-label="Campaign type">
+    <label class="kind-card">
+      <input type="radio" name="kind" value="general" id="kind-general" {{ 'checked' if f.kind != 'payment' }}>
+      <span class="kind-ico">{{ icon("megaphone", 20) }}</span>
+      <b>Calls with a goal</b>
+      <small>Reminders, confirmations, follow-ups, feedback. You write the goal.</small>
+    </label>
+    <label class="kind-card">
+      <input type="radio" name="kind" value="payment" id="kind-payment" {{ 'checked' if f.kind == 'payment' }}>
+      <span class="kind-ico">{{ icon("rupee", 20) }}</span>
+      <b>Payment reminder</b>
+      <small>EMI, loan, fees, rent, bills. Calls before and after the due date until they pay or promise a date.</small>
+    </label>
+  </div>
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="step">1</span>
+      <h2>What the AI should do</h2>
+      <p class="general-only ai-only">The goal in simple English, and the first sentence in Tamil. <code>{name}</code> becomes the person's name.</p>
+      <p class="general-only flow-only">The calls follow a call flow you made: what to say, and what happens when the person presses 1, 2, 3. The key they press is saved as their answer.</p>
+      <p class="pay-only">Leave the goal and the first sentence empty to use the standard payment reminder. The AI first checks it is talking to the right person, and never tells the amount to anyone else.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Campaign name <input name="name" value="{{ f.name or '' }}" required maxlength="120" placeholder="December EMI reminders"></label>
+      <div class="general-only">
+        <span class="field">How the call works</span>
+        <div class="how-pick" role="radiogroup" aria-label="How the call works">
+          <label class="how-card"><input type="radio" name="how" value="ai" id="how-ai" {{ 'checked' if f.how != 'flow' }}>
+            <b>{{ icon("ai", 16) }} The AI talks</b><small>You write the goal. The AI has a free conversation.</small></label>
+          <label class="how-card"><input type="radio" name="how" value="flow" id="how-flow" {{ 'checked' if f.how == 'flow' }}>
+            <b>{{ icon("flow", 16) }} Follow a call flow</b><small>Fixed steps, like "Press 1 to confirm". Same for everyone.</small></label>
+        </div>
+      </div>
+      <div class="general-only flow-only">
+        {% if flows %}
+        <label class="field">Call flow
+          <select name="flow_id">
+            {% for fl in flows %}<option value="{{ fl.id }}" {{ 'selected' if fl.id|string == f.flow_id|string }}>{{ fl.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <p class="muted small">Need a different one? <a href="/flows" target="_blank" rel="noopener">Open Call flows</a> (new tab), make it, then reload this page.</p>
+        {% else %}
+        <p class="toast warn">You have no call flows yet. <a href="/flows" target="_blank" rel="noopener">Make one in Call flows</a> (new tab). Ready-made ones: confirm appointments, confirm orders, ask for a rating. Then reload this page.</p>
+        {% endif %}
+      </div>
+      <label class="field ai-only">Goal <span class="hint pay-only">Optional for payment reminders.</span>
+        <textarea name="goal" rows="3" maxlength="2000" placeholder="{{ 'Leave empty for the standard payment reminder.' if f.kind == 'payment' else 'Remind them their AC service is due and book a technician visit.' }}">{{ f.goal or '' }}</textarea>
+      </label>
+      <label class="field ai-only">Opening sentence <span class="hint pay-only">Optional. Standard: "வணக்கம்! நான் {{ business_name }}-லிருந்து பேசுகிறேன். {name} அவர்களிடம் பேசலாமா?"</span>
+        <textarea name="opening" rows="2" maxlength="500" class="tamil-text" placeholder="வணக்கம் {name}! ... லிருந்து பேசுகிறோம்.">{{ f.opening or '' }}</textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="card setting pay-only">
+    <div class="setting-info">
+      <span class="step">{{ icon("rupee", 16) }}</span>
+      <h2>Payment details</h2>
+      <p>How customers can pay (the AI tells them), and on which days to call. Calls stop once someone has paid, promised a date, or asked for a person.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">How to pay
+        <textarea name="pay_how" rows="3" maxlength="1000" placeholder="UPI to murugan@okaxis, or pay at our T. Nagar office (10 AM to 6 PM). Share the receipt on WhatsApp 98765 43210.">{{ f.pay_how or '' }}</textarea>
+      </label>
+      <span class="field">Call on these days</span>
+      <div class="day-chips">
+        {% for d, label in PAY_DAY_CHOICES.items() %}
+        <label class="chip-check"><input type="checkbox" name="pay_day" value="{{ d }}" {{ 'checked' if d in (f.pay_days or []) }}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="step">2</span>
+      <h2>Who to call</h2>
+      <p class="general-only">A CSV file with columns <code>phone,name,details</code>. Name and details are optional; details are told to the AI, for example "AC serviced on 10 June".</p>
+      <p class="general-only flow-only">In a call flow, <code>{name}</code> and <code>{details}</code> are replaced with each person's name and details.</p>
+      <p class="pay-only">A CSV file with columns <code>phone,name,amount,due_date,details</code>. Dates like <code>10-12-2026</code>. Details are told to the AI, for example "Loan 4521, EMI 12 of 24".</p>
+    </div>
+    <div class="setting-fields">
+      <label class="drop">
+        {{ icon("upload", 22) }}
+        <b>Choose a CSV file</b>
+        <span class="muted small">or paste the list below</span>
+        <input type="file" name="contacts_file" accept=".csv,text/csv,text/plain">
+      </label>
+      <label class="field">Paste <span class="hint">Same columns<span class="general-only">, or just one phone number per line</span>.</span>
+        <textarea name="contacts_text" rows="5" class="mono" placeholder="phone,name,amount,due_date,details&#10;9876543210,Raja,4500,10-12-2026,Loan 4521 EMI 12 of 24">{{ f.contacts_text or '' }}</textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="step">3</span>
+      <h2>When and how</h2>
+      <p>The AI only calls inside these hours, retries people who don't answer, and never goes over your call limit.</p>
+      <p class="pay-only"><b>Payment reminders:</b> only between 08:00 and 19:00.</p>
+    </div>
+    <div class="setting-fields">
+      <div class="row">
+        <label class="field">Call from <input name="start" value="{{ f.start }}" required placeholder="10:00"></label>
+        <label class="field">Call until <input name="end" value="{{ f.end }}" required placeholder="19:00"></label>
+        <label class="field">At the same time <input name="parallel" value="{{ f.parallel }}" required inputmode="numeric"></label>
+      </div>
+      <div class="row">
+        <label class="field">Tries per person <span class="hint pay-only">On each reminder day.</span> <input name="attempts" value="{{ f.attempts }}" required inputmode="numeric"></label>
+        <label class="field">Minutes between tries <input name="retry" value="{{ f.retry }}" required inputmode="numeric"></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="savebar"><span class="muted small">Saved as paused. Check the list, then press Start.</span><button class="btn primary">{{ icon("check", 16) }} Save campaign</button></div>
+</form>
+{% endblock %}

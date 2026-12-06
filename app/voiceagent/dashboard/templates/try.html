@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Test call{% endblock %}
+{% block heading %}Test call in your browser{% endblock %}
+{% block sub %}Talk to your AI receptionist with your computer's microphone, just like a caller on the phone.{% endblock %}
+{% block head %}<script src="/static/trycall.js" defer></script>{% endblock %}
+{% block content %}
+{% if not number %}
+<div class="empty card">{{ icon("calls", 22) }}<p>This business has no phone number yet. The admin adds one, then you can test here.</p></div>
+{% else %}
+<div class="try-layout">
+  <section class="card dialer try" id="try" data-csrf="{{ s.csrf }}" aria-label="Test call">
+    <div class="try-status">
+      <span class="kpi-ico i1">{{ icon("mic") }}</span>
+      <div>
+        <b id="try-state">Ready</b>
+        <p class="muted small" id="try-note">Press Start call and allow the microphone. The AI speaks first.</p>
+      </div>
+      <span class="try-clock" id="try-clock">0:00</span>
+    </div>
+    <div class="try-buttons">
+      <button class="btn primary wide" id="try-start" type="button">{{ icon("calls", 16) }} Start call</button>
+      <button class="btn danger wide" id="try-end" type="button" hidden>{{ icon("hangup", 16) }} Hang up</button>
+    </div>
+    <div class="keys" id="try-keys" hidden aria-label="Keypad">
+      {% for k in ["1","2","3","4","5","6","7","8","9","*","0","#"] %}<button type="button" data-key="{{ k }}">{{ k }}</button>{% endfor %}
+    </div>
+    <div class="try-end" id="try-done" hidden>
+      <p id="try-result"></p>
+      <a class="btn light" id="try-link" href="/calls" hidden>{{ icon("arrow", 15) }} Open this call</a>
+    </div>
+    <noscript><p class="muted">This page needs JavaScript for the microphone.</p></noscript>
+  </section>
+
+  <section class="card try-side">
+    <h2>{{ icon("clock", 17) }} How fast the AI answers</h2>
+    <p class="muted small">Seconds from when you stop talking to when the AI starts. This includes the {{ "%.1f"|format(silence) }} s the AI waits to be sure you finished.</p>
+    <ol class="try-times" id="try-times"></ol>
+    <p class="muted small" id="try-avg"></p>
+    <h2>{{ icon("note", 17) }} Good to know</h2>
+    <ul class="muted small try-tips">
+      <li>Use headphones, so the AI does not hear itself.</li>
+      <li>The call rings {{ number }} and uses your real settings, bookings and call flows.</li>
+      <li>It is saved under Calls like any other call. Calls end after {{ minutes }} minutes.</li>
+      <li>A transfer to staff cannot ring from the browser; we show the number it would ring.</li>
+    </ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

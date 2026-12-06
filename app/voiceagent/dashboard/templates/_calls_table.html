@@ -1,0 +1,41 @@
+{% from "_icons.html" import icon %}
+{% if rows %}
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Customer</th><th>When</th><th>Result</th><th>Length</th><th>Message</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+  <tr>
+    <td>
+      <a class="who" href="/calls/{{ c.id }}">
+        <span class="avatar t{{ (c.message_name or c.caller)|tone }}">{{ (c.message_name or c.caller)|initials }}</span>
+        <span><b>{{ c.message_name or c.caller or "Unknown caller" }}</b>
+          {% set d = DIRECTIONS.get(c.direction, ("in", c.direction)) %}
+          <small>{{ icon(d[0], 13) }} {{ d[1] }}{% if c.message_name %} · {{ c.caller }}{% endif %}</small></span>
+      </a>
+    </td>
+    <td class="nowrap">{{ c.started_at|day }}<small class="block muted">{{ c.started_at|time }}</small></td>
+    <td><span class="pill {{ c.outcome or 'live' }}">{{ OUTCOMES.get(c.outcome, c.outcome) }}</span></td>
+    <td class="num">{{ call_length(c) }}</td>
+    <td class="msg-cell">
+      <span class="clip">{{ c.message_text or "" }}{% if c.notes %}{% if c.message_text %} · {% endif %}<span class="muted">Note: {{ c.notes }}</span>{% endif %}</span>
+      {% if c.message_text %}
+        {% if c.done_at %}<span class="done-tag" title="Done {{ c.done_at|local }}">{{ icon("check", 13) }} Done</span>
+        {% elif tick_back %}
+        <form method="post" action="/calls/{{ c.id }}/done" class="inline">
+          <input type="hidden" name="csrf" value="{{ s.csrf }}">
+          <input type="hidden" name="done" value="1">
+          <input type="hidden" name="back" value="{{ tick_back }}">
+          <button class="btn tiny light" title="I called them back">{{ icon("check", 13) }} Done</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty card">{{ icon("calls", 22) }}<p>{{ empty_text or "No calls here yet." }}</p></div>
+{% endif %}

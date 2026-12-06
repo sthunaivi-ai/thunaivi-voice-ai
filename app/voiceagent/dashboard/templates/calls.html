@@ -1,0 +1,56 @@
+﻿{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Calls{% endblock %}
+{% block heading %}Calls{% endblock %}
+{% block sub %}Every call your AI answered or made, with the full conversation.{% endblock %}
+{% block actions %}<a class="btn light" href="{{ csv_link }}">{{ icon("download", 16) }} Download CSV</a>{% endblock %}
+{% block content %}
+<div class="calls-layout">
+  <div class="calls-main">
+    <div class="toolbar">
+      <div class="segmented">
+        {% for key, label in tabs %}
+        <a href="{{ link(show=key, page_no=0) }}" class="{{ 'on' if show == key }}">{{ label }}{% if key == "todo" and todo %} <span class="count">{{ todo }}</span>{% endif %}</a>
+        {% endfor %}
+      </div>
+      <form method="get" action="/calls" class="search" role="search">
+        <input type="hidden" name="show" value="{{ show }}">
+        <input name="q" value="{{ q }}" type="search" maxlength="100" placeholder="Search number, name, message, note" aria-label="Search calls">
+        <button class="btn light" aria-label="Search">{{ icon("search", 16) }}</button>
+      </form>
+    </div>
+    {% if q %}<p class="muted small">Showing calls matching “{{ q }}”. <a href="{{ link(q='', page_no=0) }}">Clear search</a></p>{% endif %}
+    {% set tick_back = link(page_no=page_no) %}
+    {% set empty_text = "Nothing to call back. All messages are done." if show == "todo" else ("No calls match your search." if q else "No calls here yet.") %}
+    {% include "_calls_table.html" %}
+    <div class="pager">
+      {% if page_no > 0 %}<a class="btn light" href="{{ link(page_no=page_no - 1) }}">{{ icon("back", 15) }} Newer</a>{% endif %}
+      {% if more %}<a class="btn light" href="{{ link(page_no=page_no + 1) }}">Older {{ icon("arrow", 15) }}</a>{% endif %}
+    </div>
+  </div>
+
+  <section class="card dialer" aria-label="Dialpad">
+    <form method="post" action="/calls/dial">
+      <input type="hidden" name="csrf" value="{{ s.csrf }}">
+      <input type="hidden" name="back" value="/calls">
+      <label for="dial-phone" class="dialer-title">{{ icon("calls", 16) }} Call a number</label>
+      <input id="dial-phone" class="dial-number" name="phone" type="tel" inputmode="tel" required maxlength="20"
+             placeholder="98765 43210" autocomplete="off">
+      {# Shown by /static/dialpad.js; without JavaScript the number box above still works. #}
+      <div class="keys" id="dialpad" hidden>
+        {% for k in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "+", "0"] %}
+        <button type="button" data-key="{{ k }}">{{ k }}</button>
+        {% endfor %}
+        <button type="button" data-key="back" class="key-back" aria-label="Delete the last digit" title="Delete (hold to clear)">⌫</button>
+      </div>
+      <button class="btn primary wide">{{ icon("calls", 16) }} Call</button>
+    </form>
+    {% if staff %}
+    <p class="muted small">Your phone ({{ staff }}) rings first. When you pick up, we ring the customer and show your business number. <a href="/account">Change</a></p>
+    {% else %}
+    <p class="muted small">First add your phone in <a href="/account">Account</a> (or a staff number in <a href="/settings">AI receptionist</a>): it rings before the customer's.</p>
+    {% endif %}
+  </section>
+</div>
+<script src="/static/dialpad.js" defer></script>
+{% endblock %}

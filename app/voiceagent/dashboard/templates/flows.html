@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Call flows{% endblock %}
+{% block heading %}Call flows{% endblock %}
+{% block sub %}Fixed steps for a call: what to say, and what happens when people press 1, 2, 3. Use one for incoming calls, and others in campaigns.{% endblock %}
+{% block actions %}
+<form method="post" action="/flows" class="inline">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <button class="btn primary" name="template" value="blank">{{ icon("plus", 16) }} New blank flow</button>
+</form>
+{% endblock %}
+{% block content %}
+{% if rows %}
+<section class="flow-list">
+  {% for r in rows %}
+  <div class="card flow-row">
+    <span class="fr-ico">{{ icon("flow", 18) }}</span>
+    <div class="fr-main">
+      <a class="fr-name" href="/flows/{{ r.id }}">{{ r.name }}</a>
+      <p class="muted small">
+        {% if r.id == incoming %}<span class="pill running">Answers incoming calls</span>{% endif %}
+        {% if r.campaigns %}<span class="pill">Campaigns: {{ r.campaigns }}</span>{% endif %}
+        {% if r.id != incoming and not r.campaigns %}Not used yet.{% endif %}
+        Changed {{ (r.updated_at|day).replace("Today", "today").replace("Yesterday", "yesterday") }}.
+      </p>
+    </div>
+    <div class="fr-actions">
+      <a class="btn tiny primary" href="/flows/{{ r.id }}">Open</a>
+      <a class="btn tiny light" href="/campaigns/new?flow={{ r.id }}">{{ icon("megaphone", 13) }} Use in a campaign</a>
+      <form method="post" action="/flows/{{ r.id }}/copy" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}"><button class="btn tiny light">Copy</button>
+      </form>
+      <details class="fr-delete">
+        <summary class="btn tiny light" aria-label="Delete {{ r.name }}">{{ icon("trash", 13) }}</summary>
+        <form method="post" action="/flows/{{ r.id }}/delete" class="fr-confirm">
+          <input type="hidden" name="csrf" value="{{ s.csrf }}">
+          <span class="small">Delete “{{ r.name }}”?</span>
+          <button class="btn tiny danger">Yes, delete</button>
+        </form>
+      </details>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<form method="post" action="/flows" class="tpl-start">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <h2>{{ "Start from a ready-made flow" if rows else "Make your first call flow: start from a ready-made one" }}</h2>
+  <p class="muted small">You can change every step afterwards. Nothing is used for calls until you choose to.</p>
+  {% for group, heading, hint in [("outgoing", "For campaigns", "We call the customer. {name} and {details} come from your contact list."),
+                                  ("incoming", "For incoming calls", "Customers call your number.")] %}
+  <h3>{{ heading }} <small class="muted">{{ hint }}</small></h3>
+  <div class="tpl-grid">
+    {% for key, t in tpl[group].items() %}
+    <button class="card tpl-card" name="template" value="{{ key }}">
+      <b>{{ t.title }}</b><small>{{ t.about }}</small><span class="tpl-go">{{ icon("plus", 14) }} Use this</span>
+    </button>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</form>
+{% endblock %}

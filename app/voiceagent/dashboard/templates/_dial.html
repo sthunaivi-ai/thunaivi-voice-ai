@@ -1,0 +1,10 @@
+{% from "_icons.html" import icon %}
+{# A "Call" button: your phone rings first, then the customer (POST /calls/dial). #}
+{% macro dial_button(number, back, csrf, label="Call", tiny=false) -%}
+<form method="post" action="/calls/dial" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="phone" value="{{ number }}">
+  <input type="hidden" name="back" value="{{ back }}">
+  <button class="btn {{ 'tiny light' if tiny else 'primary' }}" title="Your phone rings first, then {{ number }}">{{ icon("calls", 13 if tiny else 15) }} {{ label }}</button>
+</form>
+{%- endmacro %}

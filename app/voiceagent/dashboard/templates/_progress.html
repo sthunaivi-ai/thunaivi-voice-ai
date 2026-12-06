@@ -1,0 +1,15 @@
+{# Thin segmented progress bar for campaign contacts, with a labelled legend (colour is never alone). #}
+{% macro progress(counts, show_legend=True) -%}
+{% set seg = segmented(counts) %}
+{% if seg.total %}
+<svg class="seg" viewBox="0 0 {{ seg.w }} 8" preserveAspectRatio="none" role="img" aria-label="{% for p in seg.parts %}{{ CONTACT_STATUS[p.key] }} {{ p.n }}{{ ', ' if not loop.last }}{% endfor %}">
+  <defs><clipPath id="segclip-{{ seg.parts|map(attribute='n')|join('-') }}"><rect width="{{ seg.w }}" height="8" rx="4"/></clipPath></defs>
+  <g clip-path="url(#segclip-{{ seg.parts|map(attribute='n')|join('-') }})">
+    {% for p in seg.parts %}<rect x="{{ p.x }}" y="0" width="{{ p.w }}" height="8" fill="{{ p.color }}"><title>{{ CONTACT_STATUS[p.key] }}: {{ p.n }}</title></rect>{% endfor %}
+  </g>
+</svg>
+{% if show_legend %}
+<div class="legend small">{% for p in seg.parts %}<span><i class="dot st-{{ p.key }}"></i>{{ CONTACT_STATUS[p.key] }} <b>{{ p.n }}</b></span>{% endfor %}</div>
+{% endif %}
+{% endif %}
+{%- endmacro %}

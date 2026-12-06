@@ -1,0 +1,87 @@
+{% from "_icons.html" import icon %}
+{% macro nav(href, ico, label, on) -%}
+<a href="{{ href }}" class="nav-item{{ ' on' if on }}">{{ icon(ico) }}<span>{{ label }}</span></a>
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{% block title %}{{ business_name or "thunaivi" }}{% endblock %} · thunaivi</title>
+<link rel="icon" type="image/png" href="/static/mark.png">
+<link rel="stylesheet" href="/static/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% if s %}
+{% set path = request.url.path %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/"><img src="/static/logo-white.png" alt="thunaivi" width="148" height="30"></a>
+
+    {% if s.business_id %}
+    <div class="biz-chip">
+      <span class="avatar sq t{{ business_name|tone }}">{{ business_name|initials }}</span>
+      <div><b>{{ business_name }}</b><small>{{ "Viewing as admin" if s.is_admin else "Your business" }}</small></div>
+    </div>
+    <nav class="nav">
+      <span class="nav-label">Workspace</span>
+      {{ nav("/", "home", "Overview", path == "/") }}
+      {{ nav("/calls", "calls", "Calls", path.startswith("/calls")) }}
+      {{ nav("/bookings", "calendar", "Bookings", path.startswith("/bookings")) }}
+      {{ nav("/campaigns", "megaphone", "Campaigns", path.startswith("/campaigns") or path.startswith("/donotcall")) }}
+      <span class="nav-label">Set up</span>
+      {{ nav("/settings", "ai", "AI receptionist", path.startswith("/settings")) }}
+      {{ nav("/flows", "flow", "Call flows", path.startswith("/flow")) }}
+      {{ nav("/resources", "clock", "Booking hours", path.startswith("/resources")) }}
+      {{ nav("/try", "mic", "Test call", path == "/try") }}
+    </nav>
+    {% endif %}
+    {% if s.is_admin %}
+    <nav class="nav">
+      <span class="nav-label">Platform</span>
+      {{ nav("/admin", "building", "All businesses", path.startswith("/admin")) }}
+    </nav>
+    {% endif %}
+
+    <div class="side-foot">
+      <a href="/account" class="me{{ ' on' if path.startswith('/account') }}">
+        <span class="avatar t{{ s.email|tone }}">{{ s.email|initials }}</span>
+        <span class="me-text"><b>{{ s.email }}</b><small>{{ "Platform admin" if s.is_admin else "Owner" }}</small></span>
+      </a>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}">
+        <button class="icon-btn" title="Log out" aria-label="Log out">{{ icon("logout") }}</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main">
+    {% if s.is_admin and s.business_id %}
+    <div class="acting">
+      {{ icon("shield", 16) }} You are viewing <b>{{ business_name }}</b> as admin.
+      <form method="post" action="/admin/close" class="inline">
+        <input type="hidden" name="csrf" value="{{ s.csrf }}">
+        <button class="btn tiny light">Back to all businesses</button>
+      </form>
+    </div>
+    {% endif %}
+    <header class="page-head">
+      <div>
+        {% block back %}{% endblock %}
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p class="sub">{% block sub %}{% endblock %}</p>
+      </div>
+      <div class="actions">{% block actions %}{% endblock %}</div>
+    </header>
+    {% if notice %}<div class="toast ok">{{ icon("check", 16) }} {{ notice }}</div>{% endif %}
+    {% if error %}<div class="toast err">{{ icon("x", 16) }} {{ error }}</div>{% endif %}
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% else %}
+{% block auth %}{% endblock %}
+{% endif %}
+</body>
+</html>

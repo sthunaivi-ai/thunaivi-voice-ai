@@ -1,0 +1,10 @@
+.env
+asterisk/pjsip_local.conf
+asterisk/pjsip_trunk.conf
+asterisk/extensions_trunk.conf
+asterisk/ari_local.conf
+__pycache__/
+*.pyc
+.venv/
+bench/out/
+voicehub-code.zip

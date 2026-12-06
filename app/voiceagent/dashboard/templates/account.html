@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Account{% endblock %}
+{% block heading %}Account{% endblock %}
+{% block sub %}Logged in as {{ s.email }}{% if s.is_admin %} (platform admin){% endif %}.{% endblock %}
+{% block content %}
+<form method="post" action="/account/phone" class="settings">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i1">{{ icon("calls") }}</span>
+      <h2>My phone</h2>
+      <p>The Call button rings this phone first, then the customer. Calls you dial from a softphone with 0 + number are also saved under Calls.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Phone number <span class="hint">Your mobile, or your softphone (1001-1099). Empty = the staff number in AI receptionist.</span>
+        <input name="phone" value="{{ my_phone if my_phone is defined else (s.phone or '') }}" placeholder="98765 43210" maxlength="20" inputmode="tel">
+      </label>
+      <div><button class="btn primary">{{ icon("check", 16) }} Save phone</button></div>
+    </div>
+  </section>
+</form>
+<form method="post" action="/account" class="settings">
+  <input type="hidden" name="csrf" value="{{ s.csrf }}">
+  <section class="card setting">
+    <div class="setting-info">
+      <span class="kpi-ico i2">{{ icon("key") }}</span>
+      <h2>Change password</h2>
+      <p>At least 10 characters. You stay logged in here; other devices are logged out.</p>
+    </div>
+    <div class="setting-fields">
+      <label class="field">Current password <input type="password" name="current" required autocomplete="current-password"></label>
+      <div class="row">
+        <label class="field">New password <input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
+        <label class="field">New password again <input type="password" name="repeat" required minlength="10" autocomplete="new-password"></label>
+      </div>
+      <div><button class="btn primary">{{ icon("check", 16) }} Change password</button></div>
+    </div>
+  </section>
+</form>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_progress.html" import progress %}
+{% block title %}Campaigns{% endblock %}
+{% block heading %}Campaigns{% endblock %}
+{% block sub %}Your AI calls a list of customers for you: reminders, confirmations, follow-ups.{% endblock %}
+{% block actions %}<a class="btn light" href="/donotcall">{{ icon("ban", 16) }} Do-not-call list</a>
+<a class="btn light" href="/campaigns/new?kind=payment">{{ icon("rupee", 16) }} Payment reminders</a>
+<a class="btn primary" href="/campaigns/new">{{ icon("plus", 16) }} New campaign</a>{% endblock %}
+{% block content %}
+<div class="grid g-2-1 top">
+  <div class="stack">
+    {% for c in rows %}
+    <a class="card camp" href="/campaigns/{{ c.id }}">
+      <div class="camp-top">
+        <div><h2>{{ c.name }}{% if c.kind == "payment" %} <span class="pill kind-pay">Payment</span>{% endif %}</h2><p class="muted small clip1">{% if c.flow_name %}Follows the call flow “{{ c.flow_name }}”{% else %}{{ c.goal }}{% endif %}</p></div>
+        <span class="pill {{ c.status }}">{{ c.status|capitalize }}</span>
+      </div>
+      {{ progress(counts.get(c.id, {}), show_legend=False) }}
+      <div class="camp-stats">
+        {% if c.kind == "payment" %}<span><b>₹{{ (c.settled_total or 0)|rupees }}</b> of ₹{{ (c.due_total or 0)|rupees }} paid or promised</span>{% endif %}
+        <span><b>{{ c.people }}</b> people</span>
+        <span><b>{{ c.reached }}</b> reached</span>
+        <span><b>{{ c.left_to_call }}</b> left to call</span>
+        <span class="muted">{{ c.created_at|day }}</span>
+      </div>
+    </a>
+    {% else %}
+    <div class="empty card">{{ icon("megaphone", 22) }}<p>No campaigns yet. Create one, or try a test call first.</p></div>
+    {% endfor %}
+  </div>
+
+  <aside class="stack">
+    <form method="post" action="/campaigns/test-call" class="card hero-card">
+      <span class="kpi-ico i1">{{ icon("calls") }}</span>
+      <h2>Hear your AI</h2>
+      <p class="muted">The AI calls this number once, right now. Use your own phone.</p>
+      <input type="hidden" name="csrf" value="{{ s.csrf }}">
+      <label class="field">Phone number <input name="phone" required placeholder="98765 43210"></label>
+      <button class="btn primary wide">{{ icon("calls", 16) }} Call me now</button>
+    </form>
+    <div class="card note">
+      <h2>{{ icon("shield", 16) }} Calling rules in India</h2>
+      <p class="small muted">Call your own customers (reminders, confirmations, service). Promotional calls need TRAI DLT registration and a 140-series number, and must skip DND numbers.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
