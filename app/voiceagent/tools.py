@@ -52,6 +52,26 @@ _DO_IT = ("போடுங்க", "பண்ணுங்க", "செய்ய�
 _NO = re.compile(r"^\W*(இல்ல|வேண்டாம்|வேணாம்|no\b|not\b)|சரி இல்ல|தப்பு|wrong")
 
 
+# Words speech-to-text writes for "cancel" (கேண்சல், கென்சல்...) and "that's all / thanks / bye"
+# (அவ்வளவுதான் came out as அவலவுதான், அம்மலவுதான்; நன்றி as நண்டி, நந்தி). The small AI often
+# missed these, so the caller's words get a short English hint (see services.IntentHint).
+_CANCEL = re.compile(r"க[ேெ](?:ன்|ண்)[சச]|ரத்து|cancel", re.I)
+_BYE = re.compile(r"அ(?:வ்|ம்|வ)?(?:வ|ல|ள|ம)?(?:ல|ள)வு\s*(?:த்)?தான|அம்[பவ]லவு|நன்றி|நண்டி|நந்தி|நாந்தி|\bbye\b|போதும்|வச்சிட|வைக்கிறேன்", re.I)
+_NOT_BYE = re.compile(r"[?]|என்ன|எப்ப|எவ்வளவு|இவ்வளவு|எங்க|எந்த|வேணும்|வேண்டும்|கேள்வி|இன்னொ|இன்னும்|ஆனா|book|புக்")
+
+
+_DONT_CANCEL = re.compile(r"(?:க[ேெ](?:ன்|ண்)[சச]\S*|ரத்து\S*|cancel\S*)\s*(?:பண்ண|செய்ய)?\s*(?:வேண்டாம்|வேணாம்)", re.I)
+
+
+def intent_hint(text: str, can_cancel: bool) -> str | None:
+    """'cancel request' or 'saying goodbye' when the caller's words clearly mean that, else None."""
+    if can_cancel and _CANCEL.search(text) and not _DONT_CANCEL.search(text):
+        return "cancel request"
+    if _BYE.search(text) and not _NOT_BYE.search(text) and len(text.split()) <= 6:
+        return "saying goodbye"
+    return None
+
+
 def user_turns(context) -> list[str] | None:
     """Everything the caller said, in order, from the AI's conversation; None if there is none."""
     if context is None:
@@ -303,7 +323,8 @@ def build_tools(db: Database, business_id: UUID, call_id: UUID, caller: str,
                         f"சரி, உங்கள் {booking.say_date(when.date(), now().date())}, {booking.say_time(when.time())} "
                         "booking cancel ஆகிவிட்டது. வேறு ஏதாவது வேணுமா?")
             return
-        await params.result_callback(result)
+        await reply(params, result, "மன்னிக்கவும், இந்த நம்பரில் வரவிருக்கும் booking எதுவும் இல்லை. "
+                                    "வேறு ஏதாவது வேணுமா?")
 
     async def save_call_result(params: FunctionCallParams):
         args = params.arguments or {}

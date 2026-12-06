@@ -34,7 +34,8 @@ from . import booking, phone
 from .campaigns import rupees
 from .db import Database
 from .flowrun import FlowRunner
-from .services import GreetOnMediaStart, HttpTTSService, SharedWhisperSTTService, TimeHint
+from .services import (CallerIntents, GreetOnMediaStart, HttpTTSService, IntentHint,
+                       SharedWhisperSTTService, TimeHint)
 from .tools import build_tools
 
 SAMPLE_RATE = 16000  # must match c(slin16) in asterisk/extensions.conf
@@ -44,7 +45,6 @@ SAMPLE_RATE = 16000  # must match c(slin16) in asterisk/extensions.conf
 NO_SPEECH_MAX = 0.8
 
 SYSTEM_PROMPT = """You are the phone receptionist for "{business}". You are on a live phone call with a customer.
-Now: {now} (India time).
 Rules:
 - Always reply in simple spoken Tamil. Common English words (booking, service, slot, order) are fine, the way people talk in Tamil Nadu.
 - Keep every reply short: one or two sentences. It is a phone call: no lists, no markdown, no emojis.
@@ -237,15 +237,20 @@ async def run_call(websocket: WebSocket, db: Database, http: aiohttp.ClientSessi
 
         after_speech = AfterSpeech()
         control = CallControl(asterisk_id, after_speech, state)
+        tools = build_tools(db, business_id, call_id, caller, control, tz, has_resources,
+                            transfer_number, contact_id=contact["id"] if contact else None,
+                            payment=bool(contact and contact["kind"] == "payment"))
         context = LLMContext(
             messages=[{"role": "system", "content": SYSTEM_PROMPT.format(
-                business=agent["business_name"], now=now, instructions=agent["instructions"],
+                business=agent["business_name"], instructions=agent["instructions"],
                 booking_rules=BOOKING_RULES if has_resources else "",
                 transfer_rules=TRANSFER_RULES if transfer_number else "")}],
-            tools=build_tools(db, business_id, call_id, caller, control, tz, has_resources,
-                              transfer_number, contact_id=contact["id"] if contact else None,
-                              payment=bool(contact and contact["kind"] == "payment")),
+            tools=tools,
         )
+        # The time goes in its own note after the instructions and tools. Ollama reuses the part
+        # of a prompt it has already read; with the time on line 2 (it changes every minute) it
+        # re-read all ~1,700 tokens on every call: about 16 s on a 4-core CPU.
+        context.add_message({"role": "system", "content": f"Now: {now} (India time)."})
         # A call flow drawn in the dashboard replaces the greeting and keypad menu: the
         # business's incoming-calls flow, or the campaign's flow (not for payment reminders).
         raw_flow = None
@@ -318,12 +323,17 @@ async def run_call(websocket: WebSocket, db: Database, http: aiohttp.ClientSessi
             before_stt, after_stt, after_tts = [*keypad, GreetOnMediaStart(greeting)], [], []
         if has_resources:
             after_stt.append(TimeHint())
+        after_stt.append(IntentHint(can_cancel=has_resources))
         pipeline = Pipeline([
             transport.input(),
             *before_stt,
             stt,
             *after_stt,
             user_agg,
+            # Clear cancel requests and (on incoming calls) goodbyes are handled in code. Campaign
+            # calls leave the goodbye to the AI: it must save the customer's answer first.
+            CallerIntents(control, cancel=next((t.handler for t in tools if t.name == "cancel_booking"), None),
+                          goodbye=contact is None),
             llm,
             tts,
             *after_tts,

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import AsyncGenerator
+from types import SimpleNamespace
 
 import aiohttp
 from loguru import logger
@@ -10,6 +11,7 @@ from pipecat.frames.frames import (
     ErrorFrame,
     Frame,
     InputTransportMessageFrame,
+    LLMContextFrame,
     TTSAudioRawFrame,
     TTSSpeakFrame,
     TTSStoppedFrame,
@@ -22,6 +24,7 @@ from pipecat.services.whisper.stt import WhisperSTTService
 from pipecat.transcriptions.language import Language
 
 from . import booking
+from .tools import GOODBYE_TA, intent_hint
 
 _WHISPER_MODELS: dict[tuple, object] = {}
 # Emojis and markdown marks the AI sometimes writes despite the prompt; the voice would
@@ -159,6 +162,61 @@ class TimeHint(FrameProcessor):
         if isinstance(frame, TranscriptionFrame) and (hint := booking.time_hint(frame.text)):
             frame.text = f"{frame.text.rstrip()} ({hint})"
         await self.push_frame(frame, direction)
+
+
+class IntentHint(FrameProcessor):
+    """Adds '(cancel request)' or '(saying goodbye)' after caller words that clearly mean that
+    (see tools.intent_hint). The small AI often missed a misheard 'கேண்சல்' or 'அவலவுதான் நண்டி'."""
+
+    def __init__(self, can_cancel: bool):
+        super().__init__()
+        self._can_cancel = can_cancel
+
+    async def process_frame(self, frame: Frame, direction: FrameDirection):
+        await super().process_frame(frame, direction)
+        if isinstance(frame, TranscriptionFrame) and (hint := intent_hint(frame.text, self._can_cancel)):
+            frame.text = f"{frame.text.rstrip()} ({hint})"
+        await self.push_frame(frame, direction)
+
+
+class CallerIntents(FrameProcessor):
+    """Handles two kinds of caller turns in code, between the caller's words and the AI, because
+    the small AI often ignored them even with hints:
+    - a clear cancel request: runs cancel_booking, which speaks its own Tamil reply;
+    - a clear goodbye (incoming calls only): says goodbye and hangs up.
+    Everything else goes to the AI as usual."""
+
+    def __init__(self, control, cancel=None, goodbye: bool = True):
+        super().__init__()
+        self._control = control
+        self._cancel = cancel          # the cancel_booking tool, or None if nothing can be booked
+        self._goodbye = goodbye
+
+    async def process_frame(self, frame: Frame, direction: FrameDirection):
+        await super().process_frame(frame, direction)
+        # Speculative turns (not used here) must reach the AI unchanged.
+        if isinstance(frame, LLMContextFrame) and not frame.speculation and not self._control.ending:
+            messages = [m for m in frame.context.get_messages() if isinstance(m, dict)]
+            if messages and messages[-1].get("role") == "user" and isinstance(messages[-1].get("content"), str):
+                said = messages[-1]["content"]
+                last_ai = next((m.get("content") for m in reversed(messages) if m.get("role") == "assistant"), "")
+                hint = intent_hint(said, self._cancel is not None)
+                if hint == "cancel request":
+                    logger.info(f"caller asked to cancel: {said!r}")
+                    await self._cancel(SimpleNamespace(arguments={}, context=frame.context, llm=self,
+                                                       result_callback=_ignore))
+                    return
+                # "நன்றி" right after "...book பண்ணட்டுமா?" may be a yes: leave that to the AI.
+                if hint == "saying goodbye" and self._goodbye and "பண்ணட்டுமா" not in str(last_ai or ""):
+                    logger.info(f"caller said goodbye: {said!r}")
+                    self._control.hang_up_after_speech()
+                    await self.push_frame(TTSSpeakFrame(GOODBYE_TA))
+                    return
+        await self.push_frame(frame, direction)
+
+
+async def _ignore(*args, **kwargs):
+    pass
 
 
 class GreetOnMediaStart(FrameProcessor):
