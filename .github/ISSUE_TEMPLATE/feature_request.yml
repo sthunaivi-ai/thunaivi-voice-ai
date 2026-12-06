@@ -1,0 +1,21 @@
+name: Feature idea
+description: Suggest something thunaivi should do
+labels: ["idea"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What does your business need?
+      description: Describe the problem first, e.g. "patients forget appointments" or "callers ask for prices of 50 items".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How should thunaivi help? Example call in Tamil is welcome.
+  - type: input
+    id: business
+    attributes:
+      label: Business type
+      description: e.g. clinic, salon, AC service, restaurant, school

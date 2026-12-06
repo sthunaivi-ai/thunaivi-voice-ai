@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not post** real phone numbers, passwords, `.env` contents,
+        call recordings or customers' transcripts. Use examples such as +919876543210.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: Caller's words (if it is about a call)
+      description: Type what the caller said and what the AI replied (Tamil is fine).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Browser test call
+        - Phone call (SIP trunk)
+        - Phone call (GSM gateway)
+        - Campaign / outbound call
+        - Dashboard
+        - Install / setup
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: check.sh and logs
+      description: Output of `bash check.sh` and `docker compose logs --tail 100 app` (remove private details).
+      render: text
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: e.g. Oracle Ampere A1 4 CPU 24 GB, Ubuntu 22.04

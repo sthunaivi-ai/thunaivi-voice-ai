@@ -651,12 +651,36 @@ business writes its own facts, prices and hours.
 
 ## Support thunaivi
 
-thunaivi is built and tested by a small team in Tamil Nadu. Donations pay for the cloud servers
-and GPU time used to test better Tamil AI models. Donation links (UPI, GitHub Sponsors, Buy Me a
-Coffee) are coming soon.
+thunaivi is built and tested by a small team in Tamil Nadu. Sponsorships pay for the cloud
+servers and GPU time used to test better Tamil AI models, real phone lines for testing, and the
+time to build new features. Donation links (UPI, GitHub Sponsors, Buy Me a Coffee) are coming soon.
 
-Other ways to help: ⭐ star this repository, share it with a business owner who misses calls,
-report problems, or improve the Tamil replies.
+### Sponsor tiers
+
+| Tier | Per month | You get |
+|---|---|---|
+| 👑 **Platinum** | $1,000 | Your logo at the top of this README and in the website header, and a thank-you in every release note |
+| 🥇 **Gold** | $500 | Your logo in this README and on the website |
+| 🥈 **Silver** | $150 | Your small logo in this README |
+| 💜 **Supporter** | ₹2,000 / $25 | Your name and link in the supporters list |
+| 🙏 **Friend** | ₹500 / $6 | Your name in the supporters list |
+
+**Sponsors**
+
+| 👑 Platinum | 🥇 Gold | 🥈 Silver |
+|---|---|---|
+| *Your logo here* | *Your logo here* | *Your logo here* |
+
+A good fit for phone and SIP companies, cloud and GPU providers, Indian-language AI companies,
+and software agencies that install thunaivi for their clients. To sponsor, open an issue titled
+**"Sponsorship"** and we will reply. One-time donations of any amount are welcome too.
+
+**Supporters:** be the first!
+
+### Other ways to help
+
+⭐ Star this repository, share it with a business owner who misses calls, report problems,
+improve the Tamil replies, or read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
