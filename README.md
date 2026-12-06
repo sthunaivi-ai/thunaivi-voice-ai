@@ -706,6 +706,10 @@ thunaivi is built and tested by a small team in Tamil Nadu. Sponsorships pay for
 servers and GPU time used to test better Tamil AI models, real phone lines for testing, and the
 time to build new features. **Donate via UPI (India):** `8870928840@yescred` *(include your name in the UPI note to be listed under Supporters; GitHub Sponsors & Buy Me a Coffee coming soon).*
 
+
+
+<p><img src="docs/upi-qr.png" alt="Scan to donate via UPI: 8870928840@yescred" width="180"></p>
+
 ### Sponsor tiers
 
 | Tier | Per month | You get |
