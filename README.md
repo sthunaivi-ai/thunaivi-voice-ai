@@ -682,6 +682,13 @@ and software agencies that install thunaivi for their clients. To sponsor, open 
 ⭐ Star this repository, share it with a business owner who misses calls, report problems,
 improve the Tamil replies, or read [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## About us
+
+thunaivi (துணைவி, "helper") is built in Tamil Nadu to make 24/7 AI voice reception accessible to
+every small business—clinics, salons, repair shops, restaurants, schools, and local
+services—without monthly AI API fees. Most voice AI platforms are English-first and billed per
+minute. We build thunaivi to be Tamil-first, self-hosted.
+
 ## License
 
 thunaivi's own code is under the [MIT License](LICENSE). The programs, voice and AI models it
