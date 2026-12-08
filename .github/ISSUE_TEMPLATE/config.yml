@@ -3,3 +3,6 @@ contact_links:
   - name: Security problem (report privately)
     url: https://github.com/sthunaivi-ai/thunaivi-voice-ai/security/advisories/new
     about: Please report security problems privately, not as a public issue.
+  - name: Sponsor thunaivi
+    url: https://github.com/sponsors/sthunaivi-ai
+    about: Give monthly or one-time on GitHub Sponsors, or by UPI (see the README).

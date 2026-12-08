@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-4A3AFF.svg)](LICENSE)
 ![Language: Tamil first](https://img.shields.io/badge/voice-Tamil%20first-4A3AFF)
 ![Self-hosted](https://img.shields.io/badge/self--hosted-no%20paid%20AI%20APIs-4A3AFF)
+[![Sponsor](https://img.shields.io/badge/%E2%9D%A4-Sponsor-4A3AFF)](#support-thunaivi)
 
 **thunaivi** (துணைவி, "helper") is an AI voice agent that **answers your business phone in
 Tamil**, 24 hours a day. It answers questions about your shop or clinic, **books appointments**,
@@ -21,7 +22,8 @@ thunaivi on our test server, with the real pauses. The test caller's voice is co
 
 **Who it is for:** clinics, salons, repair and service businesses, restaurants, shops, schools,
 real estate and any small business in Tamil Nadu that misses calls. See all the
-[use cases, with videos](#use-cases).
+[use cases, with videos](#use-cases). Don't want to set it up yourself?
+[We can do it for you](#want-it-set-up-for-your-business).
 
 ### Why thunaivi
 
@@ -702,11 +704,16 @@ business writes its own facts, prices and hours.
 
 ## Support thunaivi
 
-thunaivi is built and tested by a small team in Tamil Nadu. Sponsorships pay for the cloud
-servers and GPU time used to test better Tamil AI models, real phone lines for testing, and the
-time to build new features. **Sponsor on GitHub:** [github.com/sponsors/sthunaivi-ai](https://github.com/sponsors/sthunaivi-ai) · **Donate via UPI (India):** `8870928840@yescred` *(include your name in the UPI note to be listed under Supporters).*
+thunaivi is free, and built and tested by a small team in Tamil Nadu.
 
+**Our monthly goal:** keep one test server and one real Indian phone line running, so every
+change is tested on real calls before it reaches you. Sponsorships also pay for tests on faster
+servers (to cut the reply time) and for the time to build new features.
 
+**How to give:**
+- **Monthly or one-time, from anywhere:** [GitHub Sponsors](https://github.com/sponsors/sthunaivi-ai)
+- **UPI (India), any amount:** `8870928840@yescred`. Add your name in the UPI note to be listed
+  under Supporters.
 
 <p><img src="docs/upi-qr.png" alt="Scan to donate via UPI: 8870928840@yescred" width="180"></p>
 
@@ -714,23 +721,32 @@ time to build new features. **Sponsor on GitHub:** [github.com/sponsors/sthunaiv
 
 | Tier | Per month | You get |
 |---|---|---|
-| 👑 **Platinum** | $1,000 | Your logo at the top of this README and in the website header, and a thank-you in every release note |
-| 🥇 **Gold** | $500 | Your logo in this README and on the website |
-| 🥈 **Silver** | $150 | Your small logo in this README |
-| 💜 **Supporter** | ₹2,000 / $25 | Your name and link in the supporters list |
-| 🙏 **Friend** | ₹500 / $6 | Your name in the supporters list |
+| 🥇 **Gold** | $200 | Your logo near the top of this README and on the website, and a thank-you in release notes |
+| 🥈 **Silver** | $50 | Your small logo in this README |
+| 💜 **Supporter** | ₹1,000 / $12 | Your name and link in the supporters list |
+| 🙏 **Friend** | ₹300 / $4 | Your name in the supporters list |
+
+One-time gifts of any amount are welcome too.
 
 **Sponsors**
 
-| 👑 Platinum | 🥇 Gold | 🥈 Silver |
-|---|---|---|
-| *Your logo here* | *Your logo here* | *Your logo here* |
+| 🥇 Gold | 🥈 Silver |
+|---|---|
+| *Your logo here* | *Your logo here* |
 
-A good fit for phone and SIP companies, cloud and GPU providers, Indian-language AI companies,
-and software agencies that install thunaivi for their clients. To sponsor, open an issue titled
-**"Sponsorship"** and we will reply. One-time donations of any amount are welcome too.
+A good fit for phone and SIP companies, cloud providers, Indian-language AI companies, and
+software agencies that install thunaivi for their clients. **Companies:** email
+[partha@thunaivi.io](mailto:partha@thunaivi.io) or
+[fill in the sponsorship form](https://github.com/sthunaivi-ai/thunaivi-voice-ai/issues/new?template=sponsorship.yml).
 
 **Supporters:** be the first!
+
+### Want it set up for your business?
+
+The software stays free. If you'd rather not set it up yourself, we can do it for you: install
+it on your server, connect your phone line, and tune the Tamil replies for your shop or clinic.
+This is paid work, and it funds thunaivi. Email [partha@thunaivi.io](mailto:partha@thunaivi.io)
+or [fill in the setup form](https://github.com/sthunaivi-ai/thunaivi-voice-ai/issues/new?template=sponsorship.yml).
 
 ### Other ways to help
 

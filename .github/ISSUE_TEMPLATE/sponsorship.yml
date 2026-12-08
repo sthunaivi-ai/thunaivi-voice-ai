@@ -1,0 +1,32 @@
+name: Sponsorship or paid setup
+description: Sponsor thunaivi, or ask us to set it up for your business.
+title: "Sponsorship: "
+labels: ["sponsorship"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! This page is **public**. Don't write phone numbers, prices you were quoted,
+        or anything private here. We will reply and move to email.
+        You can also email partha@thunaivi.io directly.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would you like?
+      options:
+        - Sponsor thunaivi (company)
+        - Set up thunaivi for my business (paid)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Your name or company
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us a little more
+      description: For setup, what kind of business is it, and roughly how many calls a day?
