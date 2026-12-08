@@ -65,6 +65,7 @@ _DONT_CANCEL = re.compile(r"(?:க[ேெ](?:ன்|ண்)[சச]\S*|ரத்
 
 def intent_hint(text: str, can_cancel: bool) -> str | None:
     """'cancel request' or 'saying goodbye' when the caller's words clearly mean that, else None."""
+    text = re.sub(r"\([^)]*\)", " ", text)       # leave out our own hints, e.g. "(saying goodbye)"
     if can_cancel and _CANCEL.search(text) and not _DONT_CANCEL.search(text):
         return "cancel request"
     if _BYE.search(text) and not _NOT_BYE.search(text) and len(text.split()) <= 6:
