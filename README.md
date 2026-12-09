@@ -134,7 +134,7 @@ Listen to the AI's voice from a test call: [samples/ai_voice_test_call.wav](samp
 ## What you need
 
 - A **Linux server with a public IP** (a normal VPS; InstaBox will not work for phone calls).
-  24 CPU cores / 24 GB RAM is enough for a pilot with a few calls at a time.
+  4 CPU cores / 24 GB RAM is enough for a pilot with a few calls at a time.
 - **Docker** with the compose plugin.
 - Firewall open for **UDP 5060** (SIP) and **UDP 10000-10999** (call audio), and **TCP 80 + 443**
   if the dashboard has a domain name. Keep every other port closed. The app, dashboard, database
@@ -162,6 +162,10 @@ cd voice && sudo bash install.sh
 ```
 
 ## Start it (about 15 minutes, mostly downloads)
+
+**Want an AI assistant to install it for you?** Copy the ready-made prompt from
+[docs/install-with-ai.md](docs/install-with-ai.md) into Claude Code, Google Antigravity, Cursor,
+Copilot or a similar tool. It installs thunaivi on your own computer for a browser test call.
 
 `install.sh` above does all of this on a fresh Ubuntu server. By hand:
 
